@@ -70,6 +70,7 @@ src/
   dynamic/       Player, level, tile types, input and per-frame update
   types/         Shared tuple types
   utils/         Helpers and shared interfaces
+assets/          Spritesheets, copied into dist/ by the build
 test/            Headless Lua tests and benchmark
 ```
 
@@ -80,3 +81,5 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or a pull reques
 ## License
 
 [MIT](LICENSE.md)
+
+The graphics in `assets/` are from the [New Platformer Pack](https://kenney.nl/assets/new-platformer-pack) 1.1 by [Kenney](https://kenney.nl), released under [CC0](assets/License.txt).

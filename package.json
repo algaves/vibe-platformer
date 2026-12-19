@@ -2,8 +2,9 @@
   "name": "platformer-demo",
   "scripts": {
     "clean": "rimraf dist",
-    "watch": "yarn clean && tstl --watch",
-    "build": "yarn clean && tstl",
+    "assets": "node -e \"require('fs').cpSync('assets', 'dist/assets', { recursive: true })\"",
+    "watch": "yarn clean && yarn assets && tstl --watch",
+    "build": "yarn clean && tstl && yarn assets",
     "love": "love dist",
     "test": "yarn build && luajit test/collision.lua && luajit test/update.lua && luajit test/physics.lua",
     "bench": "yarn build && luajit test/benchmark.lua",
