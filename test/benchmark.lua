@@ -13,24 +13,39 @@ end
 
 local ITERATIONS = 500
 
+local systems = {
+    { 'linear', function()
+        return new(collision.LinearCollision)
+    end },
+    { 'grid', function()
+        return new(require('broadphase.grid').GridCollision, 64)
+    end },
+    { 'quadtree', function(side)
+        return new(require('broadphase.quadtree').QuadTreeCollision, rect(0, 0, side * 30, side * 30))
+    end },
+}
+
 for _, side in ipairs({ 16, 32, 64, 128 }) do
-    local system = new(collision.LinearCollision)
-    for row = 0, side - 1 do
-        for column = 0, side - 1 do
-            -- Every fourth tile is solid.
-            if (row + column) % 4 == 0 then
-                system:add(rect(column * 30, row * 30, 30, 30))
+    for _, entry in ipairs(systems) do
+        local name, create = entry[1], entry[2]
+        local system = create(side)
+        for row = 0, side - 1 do
+            for column = 0, side - 1 do
+                -- Every fourth tile is solid.
+                if (row + column) % 4 == 0 then
+                    system:add(rect(column * 30, row * 30, 30, 30))
+                end
             end
         end
-    end
 
-    local item = rect(side * 15, side * 15, 24, 48)
-    local step = new(Vector2, 5, 5)
-    local start = os.clock()
-    for _ = 1, ITERATIONS do
-        system:move(step, item)
-    end
-    local elapsed = os.clock() - start
+        local item = rect(side * 15, side * 15, 24, 48)
+        local step = new(Vector2, 5, 5)
+        local start = os.clock()
+        for _ = 1, ITERATIONS do
+            system:move(step, item)
+        end
+        local elapsed = os.clock() - start
 
-    io.write(string.format('linear %5d items: %8.1f us/move\n', #system.items, elapsed / ITERATIONS * 1e6))
+        io.write(string.format('%-8s %5d items: %8.1f us/move\n', name, #system.items, elapsed / ITERATIONS * 1e6))
+    end
 end

@@ -1,5 +1,6 @@
 import { CreateClosureCallable, PrintLineGenerator } from '@utils/utilities';
-import { CollisionSystem, LinearCollision, Vector2 } from '@/collision';
+import { CollisionSystem, Vector2 } from '@/collision';
+import { GridCollision } from '@/broadphase/grid';
 import { rangeAxis2D } from '@utils/generator';
 import { createColor } from '@utils/colors';
 import { demoLevel } from '@/dynamic/level';
@@ -28,7 +29,7 @@ love.load = () => {
 
     level = [];
     sizeWindows = [size[0], size[1]];
-    worldCollisionSystem = new LinearCollision<Tile>();
+    worldCollisionSystem = new GridCollision<Tile>();
     player = new DynamicEntity(
         new Vector2(demoLevel.spawn.x, demoLevel.spawn.y),
         new Vector2(24, 48),

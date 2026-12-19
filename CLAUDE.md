@@ -43,7 +43,7 @@ A `Level` has its size, tile size, spawn point and a flat, row-major array of ti
 **`src/collision.ts`** is a small AABB library modelled on Lua's `bump.lua`, and also defines `Vector2` and `Rect`, which the rest of the code builds on.
 
 - `LinearCollision.move(delta, item, filter)` takes a displacement, not a target position. It simulates on a copy of `item` and returns `[newPosition, collisions]`; the caller assigns the position. The player is never added to the system, only tiles are.
-- The X axis is resolved first, then Y, each against the items returned by `query`: all of them in `LinearCollision`, the nearby ones in `GridCollision` (`src/broadphase/grid.ts`). Call `update(item)` after moving an item.
+- The X axis is resolved first, then Y, each against the items returned by `query`: all of them in `LinearCollision`, the nearby ones in `GridCollision` (`src/broadphase/grid.ts`, used by the game) and `QuadTreeCollision` (`quadtree.ts`). Call `update(item)` after moving an item.
 - `filter(current, other)` returns a response name: `'slide'` (the default) pushes the rect out, `'cross'` lets it pass, and unknown names do nothing. Add more with `setResponse`.
 - `collision.collisionItem` is the side of the moving rect that hit. `dynamic/update.ts` relies on it to detect ground, ceiling and walls.
 - `Rect`'s constructor copies its vectors, but `Rect.assign` and the `position` / `size` setters share references.
