@@ -1,25 +1,16 @@
-import { closureCallableGenerator, ClosurePrintLine } from '@utils/utilities';
+import { CreateClosureCallable, PrintLineGenerator } from '@utils/utilities';
+import { CollisionSystem, LinearCollision, Vector2 } from '@/collision';
+import { rangeAxis2D } from '@utils/generator';
+import { createColor } from '@utils/colors';
+import { Tile } from '@/dynamic/tile';
 import {
-    CollisionSystem,
-    DirectionRect,
-    LinearCollision,
-    Rect,
-    Vector2,
-} from '@/collision';
-import { moveController } from '@/controlls';
-import { Canvas } from 'love.graphics';
-
-function rangeAxis2D(x: number, y: number): number[][] {
-    const arr = [];
-
-    for (let _y = 0; _y < y; _y++) {
-        for (let _x = 0; _x < x; _x++) {
-            arr.push([_x, _y]);
-        }
-    }
-
-    return arr;
-}
+    updateEntity,
+    readInputControl,
+    processEntityFromWorld,
+} from '@/dynamic/update';
+import RGB from '@/types/color';
+import Color from '@/types/color';
+import DynamicEntity from '@/dynamic/entities/DynamicEntity';
 
 // 16x16
 const levelMap = [
@@ -36,129 +27,49 @@ const levelMap = [
     1, 1, 1, 1, 1, 1,
 ];
 
-const random = love.math.random;
-const direcction: string[] = [];
-
 /* World variables */
-const speedGravity = 2000;
+const defaultColor: RGB = [1, 1 / 2, 0];
+const defaultSpeedGravity = 2000;
+const defaultMoveSpeed = 100;
+const defaultDeceleration: Vector2 = new Vector2(0.7);
 
 /* Player variables */
-let player: Player;
-let jumpGravity = speedGravity;
-let score = 0;
-const moveSpeed = 250;
-let isGround = false;
-let isJump = false;
-let isSlipling = false;
-
-const speedJump = speedGravity * 4;
+let player: DynamicEntity;
 
 /* Game variables */
 let level: Tile[];
 let sizeWindows: [number, number];
 let worldCollisionSystem: CollisionSystem<Tile>;
-const backgroundColor: [number, number, number] = rgbGenerator(92, 164, 240);
+const backgroundColor: [number, number, number] = createColor(92, 164, 240);
 
-const generateCanvas = (inner: () => void) => {
-    const canvas: Canvas = love.graphics.newCanvas();
-
-    love.graphics.setCanvas(canvas);
-    inner();
-    love.graphics.setCanvas();
-
-    return canvas;
-};
-
-const randomColor: () => [number, number, number] = () => [
-    random(255) / 255,
-    random(255) / 255,
-    random(255) / 255,
-];
-
-function rgbGenerator(
-    r: number,
-    g: number,
-    b: number
-): [number, number, number] {
-    return [r / 255, g / 255, b / 255];
-}
-
-class Tile extends Rect {
-    public color: [number, number, number];
-
-    constructor(
-        position: Vector2,
-        size: Vector2,
-        id: number,
-        color?: [number, number, number]
-    ) {
-        super(position, size);
-
-        if (typeof color == 'undefined') {
-            color = randomColor();
-        }
-
-        this.color = color;
-        this._id = id;
-    }
-
-    private _id: number;
-
-    get id(): number {
-        return this._id;
-    }
-}
-
-class Player extends Rect {
-    public color: [number, number, number];
-    private _moveSpeed: number;
-
-    constructor(position: Vector2, size: Vector2) {
-        super(position, size);
-
-        this.color = [1, 1 / 2, 0];
-        this._moveSpeed = 250;
-        this._isGravity = false;
-        this._isJump = false;
-        this._isSliping = false;
-    }
-
-    private _isGravity: boolean;
-
-    get isGravity(): boolean {
-        return this._isGravity;
-    }
-
-    private _isJump: boolean;
-
-    get isJump(): boolean {
-        return this._isJump;
-    }
-
-    private _isSliping: boolean;
-
-    get isSliping(): boolean {
-        return this._isSliping;
-    }
-}
+/**/
+let moving = new Vector2();
 
 love.load = () => {
-    const size = love.window.getMode();
-    const colors: Array<[number, number, number]> = [];
+    love.window.setVSync(1);
 
+    const size = love.window.getMode();
+    const colors: Array<Color> = [];
+
+    level = [];
     sizeWindows = [size[0], size[1]];
     worldCollisionSystem = new LinearCollision<Tile>();
-    player = new Player(
+    player = new DynamicEntity(
         new Vector2(sizeWindows[0] / 2, 0),
-        new Vector2(24, 48)
+        new Vector2(24, 48),
+        defaultSpeedGravity,
+        defaultMoveSpeed,
+        defaultColor
     );
-    level = [];
 
-    colors[1] = rgbGenerator(98, 205, 252);
-    colors[2] = rgbGenerator(101, 217, 230);
-    colors[3] = rgbGenerator(105, 255, 237);
-    colors[4] = rgbGenerator(94, 242, 192);
-    colors[5] = rgbGenerator(114, 110, 255);
+    player.jumpGravity = defaultSpeedGravity;
+    player.moveSpeed = defaultMoveSpeed;
+
+    colors[1] = createColor(98, 205, 252);
+    colors[2] = createColor(101, 217, 230);
+    colors[3] = createColor(105, 255, 237);
+    colors[4] = createColor(94, 242, 192);
+    colors[5] = createColor(114, 110, 255);
 
     rangeAxis2D(16, 16).forEach((v, i) => {
         const id = levelMap[i];
@@ -176,106 +87,39 @@ love.load = () => {
     });
 
     level.forEach((item) => worldCollisionSystem.add(item));
-
-    direcction[DirectionRect.bottom] = 'Bottom';
-    direcction[DirectionRect.top] = 'Top';
-    direcction[DirectionRect.left] = 'Left';
-    direcction[DirectionRect.right] = 'Right';
 };
 
 love.update = (dt: number) => {
-    let move = new Vector2();
+    const input = readInputControl();
 
-    move = move.add(moveController(dt, moveSpeed, [1, 0]));
-
-    if (player.y > sizeWindows[1]) {
-        player.position.assign(
-            new Vector2(
-                sizeWindows[0] / 2,
-                player.y % (sizeWindows[1] + player.height)
-            )
-        );
-    }
-
-    move.y += jumpGravity * dt;
-
-    const [movePlayer, collisions] = worldCollisionSystem.move(
-        move,
-        player,
-        (a: any, b: any) => {
-            if ((b as Tile).id == 3) {
-                return 'cross';
-            }
-
-            return 'slide';
-        }
+    moving = updateEntity(
+        dt,
+        defaultMoveSpeed,
+        moving.mul(defaultDeceleration),
+        input
     );
 
-    isGround = false;
-    isSlipling = false;
-
-    collisions.forEach((collision) => {
-        const item = collision.other;
-
-        if (item.id == 3) {
-            const index = level.indexOf(item);
-
-            if (index > -1) {
-                level.splice(index, 1);
-                worldCollisionSystem.remove(item);
-                score++;
-            }
-
-            return;
-        } else if (
-            item.id == 4 &&
-            [DirectionRect.left, DirectionRect.right].includes(
-                collision.collisionItem as DirectionRect
-            )
-        ) {
-            jumpGravity *= 0.25;
-            isSlipling = true;
-            isGround = true;
-            isJump = false;
-        } else {
-            if (collision.collisionItem == DirectionRect.bottom) {
-                isGround = true;
-                jumpGravity = 0;
-            } else if (collision.collisionItem == DirectionRect.top) {
-                isJump = false;
-                jumpGravity = 0;
-            }
-        }
-    });
-
-    if (love.keyboard.isDown('w', 'up', 'space')) {
-        if (isGround) {
-            isGround = false;
-            isJump = true;
-        }
-
-        if (isJump && !isSlipling) {
-            if (Math.abs(jumpGravity) >= speedJump * 0.075) {
-                isJump = false;
-            } else {
-                jumpGravity -= speedJump * 0.75 * dt;
-            }
-        }
-    } else {
-        isJump = false;
+    if (moving.x >= 7) {
+        moving.x = 7;
+    } else if (moving.x <= -7) {
+        moving.x = -7;
     }
 
-    if (!isGround) {
-        jumpGravity += speedJump * 0.25 * dt;
-    }
-
-    player.position = movePlayer;
+    player = processEntityFromWorld(
+        dt,
+        player,
+        moving,
+        input,
+        worldCollisionSystem,
+        sizeWindows,
+        level
+    );
 };
 
 love.draw = () => {
     const screenSize = new Vector2(...sizeWindows);
-    const printLn = closureCallableGenerator(
-        new ClosurePrintLine(new Vector2(0, 0), 12)
+    const printLn = CreateClosureCallable(
+        new PrintLineGenerator(new Vector2(0, 0), 12)
     );
 
     love.graphics.setBackgroundColor(backgroundColor);
@@ -285,7 +129,9 @@ love.draw = () => {
         -(player.height / 2 + player.y) + screenSize.y / 2
     );
 
-    love.graphics.setColor(...player.color);
+    const [r, g, b] = player.color;
+
+    love.graphics.setColor(r, g, b);
     love.graphics.rectangle(
         'fill',
         player.x,
@@ -309,20 +155,23 @@ love.draw = () => {
         player.width / 2 + player.x - screenSize.x / 2,
         player.height / 2 + player.y - screenSize.y / 2
     );
+
     love.graphics.setColor(1, 1, 0);
 
     printLn('FPS: ' + love.timer.getFPS());
     printLn(`Position: [${Math.floor(player.x)}, ${Math.floor(player.y)}]`);
-    printLn('Score: ' + score);
+    printLn('Score: ' + player.score);
 
-    if (isJump) {
-        printLn('Move jump: ' + Math.floor(jumpGravity * -1));
+    if (player.isJump) {
+        printLn('Move jump: ' + Math.floor(player.jumpGravity * -1));
         printLn('Player is jumping');
     } else {
         printLn('Player is in ground');
     }
 
-    if (isSlipling) {
+    if (player.isSlipping) {
         printLn('Player is sliping');
     }
+
+    printLn(`Moving: [${Math.ceil(moving.x)}, ${Math.ceil(moving.y)}]`);
 };
