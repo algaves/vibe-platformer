@@ -1,4 +1,5 @@
 import { Rect, Vector2 } from '@/collision';
+import { TileType } from '@/dynamic/tiles';
 import RGB from '@/types/color';
 
 class DynamicEntity extends Rect {
@@ -9,6 +10,8 @@ class DynamicEntity extends Rect {
     public isGround: boolean;
     public isSlipping: boolean;
     public score: number;
+    /** Type of the tile stood on, as of the previous frame. */
+    public surface?: TileType;
     /** Jump was down on the previous frame. */
     public jumpHeld: boolean;
     /** Side of the last wall touched in the air: -1 left, 1 right. */

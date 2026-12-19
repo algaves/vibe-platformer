@@ -77,6 +77,7 @@ export function readInputControl(): Input {
 function respawn(entity: DynamicEntity, level: Level) {
     entity.position.assign(level.spawn);
     entity.velocity.assign(new Vector2());
+    entity.surface = undefined;
     entity.wallTime = 0;
     entity.kickTime = 0;
     entity.isJump = false;
@@ -106,7 +107,7 @@ export function processEntityFromWorld(
         velocity.x = approach(
             velocity.x,
             input.direction * RUN_SPEED,
-            RUN_DAMPING,
+            entity.surface?.damping || RUN_DAMPING,
             dt
         );
 
@@ -149,7 +150,7 @@ export function processEntityFromWorld(
 
     // Averaging both speeds keeps the jump height independent of `dt`.
     const move = new Vector2(
-        velocity.x * dt,
+        (velocity.x + (entity.surface?.push || 0)) * dt,
         ((previousFall + velocity.y) / 2) * dt
     );
 
@@ -166,6 +167,7 @@ export function processEntityFromWorld(
 
     entity.isGround = false;
     entity.isSlipping = false;
+    entity.surface = undefined;
     let wall = 0;
     let dead = false;
 
@@ -192,6 +194,7 @@ export function processEntityFromWorld(
             velocity.y = -BOUNCE_SPEED;
         } else if (side == DirectionRect.bottom) {
             entity.isGround = true;
+            entity.surface = type;
             velocity.y = 0;
         } else if (side == DirectionRect.top) {
             entity.isJump = false;
