@@ -30,7 +30,9 @@ yarn lint
 
 ## Architecture
 
-**`src/main.ts`** holds the whole game: the `love.load` / `love.update` / `love.draw` callbacks, the `Tile` and `Player` classes, and the level. Movement state (`jumpGravity`, `isGround`, `isJump`, `isSlipling`, `score`) lives in module-level variables, not on `Player`, whose similarly named fields are unused. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD.
+**`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks, the level data, horizontal inertia (the `moving` vector, damped by 0.7 and clamped to ±7 per frame) and rendering. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD.
+
+**`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`. `update.ts` reads the keyboard (`readInputControl`), applies horizontal input (`updateEntity`) and does gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). `controlEntity` is currently unused, as are the `running` and `scratch` input flags.
 
 The level is a flat, row-major 16×16 array of tile ids with 30px tiles. The id picks both colour and behaviour: `0` empty, `3` collectible (passed through, removed and scored on contact), `4` wall-slide when touched from the side, any other id solid.
 
@@ -39,10 +41,10 @@ The level is a flat, row-major 16×16 array of tile ids with 30px tiles. The id 
 - `LinearCollision.move(delta, item, filter)` takes a displacement, not a target position. It simulates on a copy of `item` and returns `[newPosition, collisions]`; the caller assigns the position. The player is never added to the system, only tiles are.
 - The X axis is resolved first, then Y, each against every item (no spatial partitioning).
 - `filter(current, other)` returns a response name: `'slide'` (the default) pushes the rect out, `'cross'` lets it pass, and unknown names do nothing. Add more with `setResponse`.
-- `collision.collisionItem` is the side of the moving rect that hit. `main.ts` relies on it to detect ground, ceiling and walls.
+- `collision.collisionItem` is the side of the moving rect that hit. `dynamic/update.ts` relies on it to detect ground, ceiling and walls.
 - `Rect`'s constructor copies its vectors, but `Rect.assign` and the `position` / `size` setters share references.
 
-`src/controlls.ts` turns keyboard state into a movement vector through `moveController`. Jumping is handled directly in `love.update`; `jumpController` and `PlayerControlls` are empty stubs. `controlls`, `ColisionInformation` and `isOverloadRect` are the spellings used in the code.
+`ColisionInformation` and `isOverloadRect` are the spellings used in the code.
 
 ## Conventions
 

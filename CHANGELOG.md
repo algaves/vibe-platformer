@@ -16,6 +16,7 @@ Notable changes to this project are documented here. The format is based on [Kee
 ### Changed
 
 - Expanded the README.
+- Split the game code into `dynamic/`, `types/` and `utils/` modules, with horizontal inertia for the player.
 - Updated the dependencies, including TypeScript 6.0.2, TypeScriptToLua 1.37.5 and ESLint 10.
 - Migrated the ESLint configuration to `eslint.config.mjs`.
 - Ignore local Claude Code, editor and operating system files.

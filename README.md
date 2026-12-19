@@ -49,10 +49,11 @@ yarn love
 
 ```
 src/
-  main.ts        Game loop, level, player and rendering
+  main.ts        LÖVE callbacks, level and rendering
   collision.ts   Vector2, Rect and collision resolution
-  controlls.ts   Keyboard input
   conf.ts        LÖVE window configuration
+  dynamic/       Player, tiles, input and per-frame update
+  types/         Shared tuple types
   utils/         Helpers and shared interfaces
 ```
 
