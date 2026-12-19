@@ -19,6 +19,7 @@ A small 2D platformer demo for [LÖVE](https://love2d.org), written in TypeScrip
 - [Node.js](https://nodejs.org) 20.19, 22.13, or 24 or later
 - [Yarn](https://classic.yarnpkg.com) 1.x
 - [LÖVE](https://love2d.org) 11.x, with the `love` command on your `PATH`
+- [LuaJIT](https://luajit.org), only to run the tests
 
 ## Getting started
 
@@ -46,6 +47,8 @@ yarn love
 | `yarn watch`     | Same, then rebuild on every change                  |
 | `yarn love`      | Run the last build                                  |
 | `yarn clean`     | Remove `dist/`                                      |
+| `yarn test`      | Build and run the headless tests                    |
+| `yarn bench`     | Build and time collision resolution                 |
 | `yarn typecheck` | Type check without building                         |
 | `yarn lint`      | Run ESLint (`yarn lint:fix` to autofix)             |
 | `yarn format`    | Format with Prettier (`yarn format:check` to check) |
@@ -60,6 +63,7 @@ src/
   dynamic/       Player, tiles, input and per-frame update
   types/         Shared tuple types
   utils/         Helpers and shared interfaces
+test/            Headless Lua tests and benchmark
 ```
 
 ## Contributing

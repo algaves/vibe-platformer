@@ -77,13 +77,13 @@ docs: describe the controls in the README
 
 ## Checks
 
-There are no automated tests. Before opening a pull request, run:
+Before opening a pull request, run:
 
 ```sh
 yarn typecheck
 yarn format:check
 yarn lint
-yarn build
+yarn test
 yarn love
 ```
 

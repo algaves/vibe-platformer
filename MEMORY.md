@@ -21,4 +21,4 @@ Decisions and context that the code and git history do not explain. Add an entry
 ## Known issues
 
 - ESLint reports errors in the existing code.
-- There are no automated tests.
+- Automated tests only cover code that runs without LÖVE (`test/`, run with `luajit`).
