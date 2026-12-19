@@ -147,7 +147,12 @@ export function processEntityFromWorld(
     const [movePlayer, collisions] = worldCollisionSystem.move(
         move,
         entity,
-        <T>(a: T, b: T) => tileType((b as Tile).id).response
+        <T>(a: T, b: T) => {
+            const { response } = tileType((b as Tile).id);
+
+            // Holding down drops through one-way platforms.
+            return response == 'oneWay' && input.scratch ? 'cross' : response;
+        }
     );
 
     entity.isGround = false;
@@ -167,7 +172,8 @@ export function processEntityFromWorld(
                 worldCollisionSystem.remove(item);
                 entity.score++;
             }
-        } else if (collision.response != 'slide') {
+        } else if (collision.overlaps) {
+            // Passed through: `cross`, or a one-way platform from below.
             return;
         } else if (side == DirectionRect.bottom) {
             entity.isGround = true;

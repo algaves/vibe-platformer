@@ -146,4 +146,42 @@ test('the demo chimney can be climbed, collecting its three coins', function()
     end
 end)
 
+-- A row of `id` tiles at y = 300, under or over a player.
+local function row(id, y)
+    local system = new(collision.LinearCollision)
+    for column = -20, 40 do
+        system:add(new(Tile, new(Vector2, column * 30, y or 300), new(Vector2, 30, 30), id, { 1, 1, 1 }))
+    end
+    local entity = new(Entity, new(Vector2, 90, 252), new(Vector2, 24, 48), { 1, 1, 1 })
+    return entity, system
+end
+
+local function drop(entity, system, fps)
+    for _ = 1, fps do
+        local input = { id = 0, direction = 0, jumping = false, running = false, scratch = true }
+        update.processEntityFromWorld(1 / fps, entity, input, system, map, {})
+    end
+end
+
+test('one-way platforms: jump through from below, stand on top, drop with down', function()
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local entity, system = row(5)
+        run(entity, system, fps, 0.5, 1, false)
+        near(entity.y, 252, 0.01, 'standing at ' .. fps)
+        assert(entity.isGround, 'grounded at ' .. fps)
+        drop(entity, system, fps)
+        assert(entity.y > 330, 'dropped at ' .. fps)
+
+        entity, system = row(5, 200)
+        entity.y = 252
+        for column = 0, 10 do
+            system:add(new(Tile, new(Vector2, column * 30, 300), new(Vector2, 30, 30), 1, { 1, 1, 1 }))
+        end
+        run(entity, system, fps, 0.2, 0, false)
+        run(entity, system, fps, 1.5, 0, true)
+        run(entity, system, fps, 0.5, 0, false)
+        near(entity.y, 152, 0.01, 'landed on the platform at ' .. fps)
+    end
+end)
+
 harness.done()
