@@ -1,5 +1,10 @@
 # Love Platformer (demo)
 
+[![Powered by Claude](https://img.shields.io/badge/Powered%20by-Claude-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![LÖVE 11.x](https://img.shields.io/badge/L%C3%96VE-11.x-EA316E)](https://love2d.org)
+[![TypeScript 6.0](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE.md)
+
 A small 2D platformer demo for [LÖVE](https://love2d.org), written in TypeScript and transpiled to Lua with [TypeScriptToLua](https://typescripttolua.github.io).
 
 ## Features
