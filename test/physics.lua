@@ -184,4 +184,31 @@ test('one-way platforms: jump through from below, stand on top, drop with down',
     end
 end)
 
+test('trampolines launch to the same height at any frame rate', function()
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local entity, system = row(6)
+        entity.y = 150
+        local landed, highest = false, math.huge
+        run(entity, system, fps, 1.2, 0, false, function(e)
+            landed = landed or e.velocity.y < -800
+            if landed then
+                highest = math.min(highest, e.y)
+            end
+        end)
+        near(252 - highest, 180, 8, 'bounce height at ' .. fps)
+    end
+end)
+
+test('spikes send the player back to the spawn point', function()
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local entity, system = row(7)
+        entity.y = 200
+        local respawned = false
+        run(entity, system, fps, 0.4, 0, false, function(e)
+            respawned = respawned or (e.x == 0 and e.y == 0)
+        end)
+        assert(respawned, 'respawned at ' .. fps)
+    end
+end)
+
 harness.done()

@@ -38,6 +38,7 @@ yarn love
 | Move left  | `Left` / `A`         |
 | Move right | `Right` / `D`        |
 | Jump       | `Space` / `W` / `Up` |
+| Drop down  | `Down` / `S`         |
 
 On the green walls, hold towards the wall to slide and press jump again to kick off.
 

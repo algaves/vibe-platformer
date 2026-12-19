@@ -155,4 +155,15 @@ end
 compare('grid', systems.grid)
 compare('quadtree', systems.quadtree)
 
+test('bounce reflects the overshoot, touch stops at contact', function()
+    local system = new(collision.LinearCollision)
+    system:add(rect(0, 20))
+    for response, expected in pairs({ bounce = 5, touch = 10 }) do
+        local position = system:move(new(Vector2, 0, 15), rect(0, 0), function()
+            return response
+        end)[1]
+        equal(position.y, expected, response)
+    end
+end)
+
 harness.done()
