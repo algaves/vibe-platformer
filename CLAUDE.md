@@ -34,7 +34,7 @@ yarn bench                 # build, then time LinearCollision.move
 
 **`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks, tile creation and rendering. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD.
 
-**`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`; `tiles.ts` is the registry of tile types; `level.ts` holds the level. `update.ts` reads the keyboard (`readInputControl`) and does movement, gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). `scratch` is the down key; the `running` input flag is unused.
+**`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`; `tiles.ts` is the registry of tile types; `level.ts` holds the level; `platforms.ts` moves platforms, before the player each frame. `update.ts` reads the keyboard (`readInputControl`) and does movement, gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). `scratch` is the down key; the `running` input flag is unused.
 
 Physics constants are at the top of `update.ts`, in pixels and seconds; `entity.velocity` persists between frames. Keep movement independent of the frame rate (`test/physics.lua` checks it): `dt` is capped at 1/30 s, and the maximum fall speed keeps one step shorter than a tile.
 

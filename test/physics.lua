@@ -305,4 +305,83 @@ test('ladders are climbed with up and down, and left by jumping or walking', fun
     end
 end)
 
+local MovingPlatform = require('dynamic.platforms').MovingPlatform
+local movePlatforms = require('dynamic.platforms').movePlatforms
+
+local systems = {
+    linear = function()
+        return new(collision.LinearCollision)
+    end,
+    grid = function()
+        return new(require('broadphase.grid').GridCollision, 64)
+    end,
+    quadtree = function()
+        local bounds = new(collision.Rect, new(Vector2, 0, 0), new(Vector2, 512, 512))
+        return new(require('broadphase.quadtree').QuadTreeCollision, bounds)
+    end,
+}
+
+local function platform(system, x1, y1, x2, y2)
+    local item = new(MovingPlatform, {
+        from = new(Vector2, x1, y1),
+        to = new(Vector2, x2, y2),
+        size = new(Vector2, 90, 30),
+        speed = 90,
+    }, { 1, 1, 1 })
+    system:add(item)
+    return item
+end
+
+local function ride(entity, system, items, fps, seconds, each)
+    local input = { id = 0, direction = 0, jumping = false, running = false, scratch = false }
+    for _ = 1, math.floor(fps * seconds + 0.5) do
+        movePlatforms(1 / fps, items, entity, system, map)
+        update.processEntityFromWorld(1 / fps, entity, input, system, map, {})
+        if each then
+            each(entity)
+        end
+    end
+end
+
+test('the player rides moving platforms without jitter', function()
+    for name, create in pairs(systems) do
+        for _, fps in ipairs({ 30, 60, 144 }) do
+            for _, path in ipairs({ { 300, 300, 600, 300 }, { 300, 300, 300, 100 }, { 300, 100, 300, 300 } }) do
+                local system = create()
+                local item = platform(system, unpack(path))
+                local entity = new(Entity, new(Vector2, path[1] + 30, path[2] - 48), new(Vector2, 24, 48), { 1, 1, 1 })
+                -- Settle first: the platform starts moving before the player has landed.
+                ride(entity, system, { item }, fps, 0.5)
+                local offset = entity.x - item.x
+                ride(entity, system, { item }, fps, 6, function(e)
+                    near(e.y + e.height, item.y, 0.001, name .. ' height')
+                    near(e.x - item.x, offset, 0.001, name .. ' offset')
+                end)
+            end
+        end
+    end
+end)
+
+test('platforms push the player, and respawn them when crushed', function()
+    for name, create in pairs(systems) do
+        local system = create()
+        local item = platform(system, 0, 260, 300, 260)
+        for column = 0, 12 do
+            system:add(new(Tile, new(Vector2, column * 30, 300), new(Vector2, 30, 30), 1, { 1, 1, 1 }))
+        end
+        local entity = new(Entity, new(Vector2, 120, 252), new(Vector2, 24, 48), { 1, 1, 1 })
+        ride(entity, system, { item }, 60, 1, function(e)
+            assert(e.x >= item.x + item.width - 0.001, name .. ' clipped')
+        end)
+        assert(entity.x > 150, name .. ' pushed')
+
+        system:add(new(Tile, new(Vector2, 240, 270), new(Vector2, 30, 30), 1, { 1, 1, 1 }))
+        local respawned = false
+        ride(entity, system, { item }, 60, 1.5, function(e)
+            respawned = respawned or e.x == 0
+        end)
+        assert(respawned, name .. ' crushed')
+    end
+end)
+
 harness.done()
