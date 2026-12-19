@@ -38,7 +38,7 @@ yarn bench                 # build, then time LinearCollision.move
 
 Physics constants are at the top of `update.ts`, in pixels and seconds; `entity.velocity` persists between frames. Keep movement independent of the frame rate (`test/physics.lua` checks it): `dt` is capped at 1/30 s, and the maximum fall speed keeps one step shorter than a tile.
 
-A `Level` has its size, tile size, spawn point and a flat, row-major array of tile ids; falling below it respawns the player. `tileType(id)` gives colour, collision response and effect (`collectible`, `wallSlide`); `0` is empty and unknown ids are solid.
+A `Level` has its size, tile size, spawn point, moving platforms and a flat, row-major array of tile ids (the demo draws it as character rows); falling below it respawns the player. `tileType(id)` gives colour, collision response and effect (`collectible`, `wallSlide`); `0` is empty and unknown ids are solid.
 
 **`src/collision.ts`** is a small AABB library modelled on Lua's `bump.lua`, and also defines `Vector2` and `Rect`, which the rest of the code builds on.
 

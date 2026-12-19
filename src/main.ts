@@ -20,6 +20,9 @@ let player: DynamicEntity;
 /* Game variables */
 let level: Tile[];
 let platforms: MovingPlatform[];
+const coins = demoLevel.tiles.filter(
+    (id) => id > 0 && tileType(id).collectible
+).length;
 let sizeWindows: [number, number];
 let worldCollisionSystem: CollisionSystem<Tile>;
 const backgroundColor: [number, number, number] = createColor(92, 164, 240);
@@ -87,17 +90,6 @@ love.draw = () => {
         -(player.height / 2 + player.y) + screenSize.y / 2
     );
 
-    const [r, g, b] = player.color;
-
-    love.graphics.setColor(r, g, b);
-    love.graphics.rectangle(
-        'fill',
-        player.x,
-        player.y,
-        player.width,
-        player.height
-    );
-
     level.forEach((item) => {
         love.graphics.setColor(...item.color);
         love.graphics.rectangle(
@@ -109,6 +101,17 @@ love.draw = () => {
         );
     });
 
+    const [r, g, b] = player.color;
+
+    love.graphics.setColor(r, g, b);
+    love.graphics.rectangle(
+        'fill',
+        player.x,
+        player.y,
+        player.width,
+        player.height
+    );
+
     love.graphics.translate(
         player.width / 2 + player.x - screenSize.x / 2,
         player.height / 2 + player.y - screenSize.y / 2
@@ -118,7 +121,7 @@ love.draw = () => {
 
     printLn('FPS: ' + love.timer.getFPS());
     printLn(`Position: [${Math.floor(player.x)}, ${Math.floor(player.y)}]`);
-    printLn('Score: ' + player.score);
+    printLn(`Coins: ${player.score}/${coins}`);
 
     if (player.isJump) {
         printLn('Move jump: ' + Math.floor(-player.velocity.y));

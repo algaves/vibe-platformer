@@ -9,7 +9,8 @@ A small 2D platformer demo for [LÖVE](https://love2d.org), written in TypeScrip
 
 ## Features
 
-- Gravity, jumping and wall sliding
+- Frame-rate independent running and jumping, wall slides and wall jumps
+- One-way platforms, trampolines, spikes, ice, conveyors, water, ladders and moving platforms
 - Collectible tiles that increase the score
 - A camera that follows the player
 - A small AABB collision library inspired by [bump.lua](https://github.com/kikito/bump.lua)

@@ -5,7 +5,7 @@ description: Use when changing the level layout or adding a new tile type.
 
 # Edit the level
 
-The level is `demoLevel` in `src/dynamic/level.ts`: `width` × `height` tiles of `tileSize` pixels, a `spawn` point in pixels and a flat, row-major `tiles` array (index `y * width + x`, exactly `width * height` entries). Keep the space below the spawn point open. Falling below the level respawns the player.
+The level is `demoLevel` in `src/dynamic/level.ts`: `rows` draws it with one character per tile (all rows the same length), and `legend` maps each character to its id by position (`.#=oW-T^I><~H` is ids 0 to 12). `spawn` and `platforms` are in pixels, with 30px tiles. Keep the spawn point in open space; falling below the level respawns the player.
 
 | Id       | Behavior                                                |
 | -------- | ------------------------------------------------------- |
@@ -23,7 +23,7 @@ The level is `demoLevel` in `src/dynamic/level.ts`: `width` × `height` tiles of
 
 To add a tile type:
 
-1. Add an entry to `tileTypes` in `src/dynamic/tiles.ts` with its color and collision response (unknown ids behave as solid).
+1. Add its character to `legend` and an entry to `tileTypes` in `src/dynamic/tiles.ts` with its color and collision response (unknown ids behave as solid).
 2. For a new effect, add a flag to `TileType` and handle it in the `collisions.forEach` loop of `processEntityFromWorld` (`src/dynamic/update.ts`).
 3. Update this table.
 
