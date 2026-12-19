@@ -22,6 +22,8 @@ const JUMP_ACCELERATION = 4000;
 const JUMP_SPEED = 600;
 /** Keeps one step shorter than a tile, so nothing is skipped over. */
 const MAX_FALL_SPEED = 800;
+/** Reaches about six tiles. */
+const BOUNCE_SPEED = 850;
 const WALL_SLIDE_SPEED = 80;
 const WALL_KICK_SPEED = 300;
 /** Short enough to reach the other wall of a two-tile chimney. */
@@ -72,6 +74,14 @@ export function readInputControl(): Input {
     };
 }
 
+function respawn(entity: DynamicEntity, level: Level) {
+    entity.position.assign(level.spawn);
+    entity.velocity.assign(new Vector2());
+    entity.wallTime = 0;
+    entity.kickTime = 0;
+    entity.isJump = false;
+}
+
 export function processEntityFromWorld(
     frameTime: number,
     entity: DynamicEntity,
@@ -84,8 +94,7 @@ export function processEntityFromWorld(
     const velocity = entity.velocity;
 
     if (entity.y > level.height * level.tileSize) {
-        entity.position.assign(level.spawn);
-        velocity.assign(new Vector2());
+        respawn(entity, level);
     }
 
     const pressed = input.jumping && !entity.jumpHeld;
@@ -158,6 +167,7 @@ export function processEntityFromWorld(
     entity.isGround = false;
     entity.isSlipping = false;
     let wall = 0;
+    let dead = false;
 
     collisions.forEach((collision) => {
         const item = collision.other;
@@ -172,9 +182,14 @@ export function processEntityFromWorld(
                 worldCollisionSystem.remove(item);
                 entity.score++;
             }
+        } else if (type.hazard) {
+            dead = true;
         } else if (collision.overlaps) {
             // Passed through: `cross`, or a one-way platform from below.
             return;
+        } else if (side == DirectionRect.bottom && type.trampoline) {
+            entity.isJump = false;
+            velocity.y = -BOUNCE_SPEED;
         } else if (side == DirectionRect.bottom) {
             entity.isGround = true;
             velocity.y = 0;
@@ -197,6 +212,10 @@ export function processEntityFromWorld(
     }
 
     entity.position = movePlayer;
+
+    if (dead) {
+        respawn(entity, level);
+    }
 
     return entity;
 }

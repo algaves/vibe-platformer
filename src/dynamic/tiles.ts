@@ -5,11 +5,15 @@ export interface TileType {
     readonly color: RGB;
     /**
      * Name of the collision response: `slide` blocks, `cross` lets through,
-     * `oneWay` blocks only from above.
+     * `oneWay` blocks only from above, `touch` stops at contact.
      */
-    readonly response: 'slide' | 'cross' | 'oneWay';
+    readonly response: 'slide' | 'cross' | 'oneWay' | 'touch';
     /** Removed on contact and added to the score. */
     readonly collectible?: boolean;
+    /** Launches the player upwards when landed on. */
+    readonly trampoline?: boolean;
+    /** Sends the player back to the spawn point. */
+    readonly hazard?: boolean;
     /** Allows sliding down and jumping off its sides. */
     readonly wallSlide?: boolean;
 }
@@ -29,6 +33,12 @@ const tileTypes: Record<number, TileType> = {
         wallSlide: true,
     },
     5: { color: createColor(184, 134, 78), response: 'oneWay' },
+    6: {
+        color: createColor(255, 190, 40),
+        response: 'slide',
+        trampoline: true,
+    },
+    7: { color: createColor(220, 60, 60), response: 'touch', hazard: true },
 };
 
 /** Unknown ids behave as plain solid tiles. */

@@ -2,7 +2,7 @@
 name: gameplay-developer
 model: haiku
 skills:
-  - ponytail
+    - ponytail
 description: Implements gameplay, physics, collision and level changes in src/. Use for features and bug fixes in the game.
 ---
 

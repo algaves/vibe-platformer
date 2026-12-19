@@ -22,7 +22,6 @@ export enum DirectionRect {
 }
 
 /* Response collision list */
-//const touchResponse: ResponseFuntion
 const crossResponse: ResponseFuntion = (goal, a, b) => {};
 
 /** Solid only for a rect that was above `b` before the vertical pass. */
@@ -37,7 +36,6 @@ const oneWayResponse: ResponseFuntion = <T extends Rect>(
     }
 };
 
-//const bounceResponse: ResponseFuntion
 const slideResponse: ResponseFuntion = <T extends Rect>(
     goal: Vector2,
     a: T,
@@ -60,6 +58,25 @@ const slideResponse: ResponseFuntion = <T extends Rect>(
     }
 };
 
+/** Like `slide`, but the distance past the surface is travelled backwards. */
+const bounceResponse: ResponseFuntion = <T extends Rect>(
+    goal: Vector2,
+    a: T,
+    b: T
+) => {
+    if (isOverloadRect(a, b)) {
+        if (goal.x > 0) {
+            a.right = 2 * b.left - a.right;
+        } else if (goal.x < 0) {
+            a.left = 2 * b.right - a.left;
+        } else if (goal.y > 0) {
+            a.bottom = 2 * b.top - a.bottom;
+        } else if (goal.y < 0) {
+            a.top = 2 * b.bottom - a.top;
+        }
+    }
+};
+
 const emptyResponse: ResponseFuntion = <T extends Rect>(
     goal: Vector2,
     a: T,
@@ -68,9 +85,10 @@ const emptyResponse: ResponseFuntion = <T extends Rect>(
 
 const defaultResponseDictionary: ResponseDictionary = new Map();
 
-//defaultResponseDictionary.set('touch', touchResponse)
+// Each pass moves along one axis, so stopping at contact is what `slide` does.
+defaultResponseDictionary.set('touch', slideResponse);
 defaultResponseDictionary.set('cross', crossResponse);
-//defaultResponseDictionary.set('bounce', bounceResponse)
+defaultResponseDictionary.set('bounce', bounceResponse);
 defaultResponseDictionary.set('slide', slideResponse);
 defaultResponseDictionary.set('oneWay', oneWayResponse);
 defaultResponseDictionary.set('', emptyResponse);
