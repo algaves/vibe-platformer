@@ -10,6 +10,10 @@ class DynamicEntity extends Rect {
     public isGround: boolean;
     public isSlipping: boolean;
     public score: number;
+    /** Zones overlapped on the previous frame. */
+    public inWater: boolean;
+    public onLadder: boolean;
+    public isClimbing: boolean;
     /** Type of the tile stood on, as of the previous frame. */
     public surface?: TileType;
     /** Jump was down on the previous frame. */
@@ -30,6 +34,9 @@ class DynamicEntity extends Rect {
         this.isGround = false;
         this.isSlipping = false;
         this.score = 0;
+        this.inWater = false;
+        this.onLadder = false;
+        this.isClimbing = false;
         this.jumpHeld = false;
         this.wallSide = 0;
         this.wallTime = 0;

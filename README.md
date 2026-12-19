@@ -33,12 +33,14 @@ yarn love
 
 ## Controls
 
-| Action     | Keys                 |
-| ---------- | -------------------- |
-| Move left  | `Left` / `A`         |
-| Move right | `Right` / `D`        |
-| Jump       | `Space` / `W` / `Up` |
-| Drop down  | `Down` / `S`         |
+| Action     | Keys                                |
+| ---------- | ----------------------------------- |
+| Move left  | `Left` / `A`                        |
+| Move right | `Right` / `D`                       |
+| Jump       | `Space` / `W` / `Up`                |
+| Drop down  | `Down` / `S`                        |
+| Climb      | `Up` / `W`, `Down` / `S` on ladders |
+| Swim up    | Hold jump in water                  |
 
 On the green walls, hold towards the wall to slide and press jump again to kick off.
 

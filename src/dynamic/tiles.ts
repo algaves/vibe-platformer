@@ -18,6 +18,8 @@ export interface TileType {
     readonly damping?: number;
     /** Speed in pixels per second added to whoever stands on it. */
     readonly push?: number;
+    /** A passable area that changes how the player moves while inside. */
+    readonly zone?: 'water' | 'ladder';
     /** Allows sliding down and jumping off its sides. */
     readonly wallSlide?: boolean;
 }
@@ -46,6 +48,8 @@ const tileTypes: Record<number, TileType> = {
     8: { color: createColor(225, 245, 255), response: 'slide', damping: 0.98 },
     9: { color: createColor(120, 120, 130), response: 'slide', push: 120 },
     10: { color: createColor(80, 80, 90), response: 'slide', push: -120 },
+    11: { color: createColor(40, 90, 200), response: 'cross', zone: 'water' },
+    12: { color: createColor(150, 100, 50), response: 'cross', zone: 'ladder' },
 };
 
 /** Unknown ids behave as plain solid tiles. */

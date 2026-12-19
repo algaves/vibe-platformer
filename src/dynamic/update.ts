@@ -10,6 +10,10 @@ interface Input {
     readonly jumping: boolean;
     readonly running: boolean;
     readonly scratch: boolean;
+    /** Up (-1) or down (1) on a ladder. */
+    readonly climb?: number;
+    /** The jump key that is not also up, so it works on ladders. */
+    readonly hop?: boolean;
 }
 
 /* Speeds are in pixels per second, accelerations in pixels per second squared. */
@@ -24,6 +28,12 @@ const JUMP_SPEED = 600;
 const MAX_FALL_SPEED = 800;
 /** Reaches about six tiles. */
 const BOUNCE_SPEED = 850;
+const CLIMB_SPEED = 150;
+/* Water: run speed share, sink and swim speeds, and drag per 1/60 s. */
+const WATER_RUN = 0.6;
+const SINK_SPEED = 100;
+const SWIM_SPEED = 150;
+const WATER_DAMPING = 0.9;
 const WALL_SLIDE_SPEED = 80;
 const WALL_KICK_SPEED = 300;
 /** Short enough to reach the other wall of a two-tile chimney. */
@@ -71,6 +81,8 @@ export function readInputControl(): Input {
         jumping: jumping,
         running: running,
         scratch: scratch,
+        climb: love.keyboard.isDown('up', 'w') ? -1 : scratch ? 1 : 0,
+        hop: love.keyboard.isDown('space'),
     };
 }
 
@@ -81,6 +93,9 @@ function respawn(entity: DynamicEntity, level: Level) {
     entity.wallTime = 0;
     entity.kickTime = 0;
     entity.isJump = false;
+    entity.inWater = false;
+    entity.onLadder = false;
+    entity.isClimbing = false;
 }
 
 export function processEntityFromWorld(
@@ -98,15 +113,17 @@ export function processEntityFromWorld(
         respawn(entity, level);
     }
 
-    const pressed = input.jumping && !entity.jumpHeld;
-    entity.jumpHeld = input.jumping;
+    // On a ladder `up` climbs, so only the other jump key jumps.
+    const jumping = entity.onLadder ? !!input.hop : input.jumping;
+    const pressed = jumping && !entity.jumpHeld;
+    entity.jumpHeld = jumping;
     entity.wallTime = Math.max(0, entity.wallTime - dt);
     entity.kickTime = Math.max(0, entity.kickTime - dt);
 
     if (entity.kickTime == 0) {
         velocity.x = approach(
             velocity.x,
-            input.direction * RUN_SPEED,
+            input.direction * RUN_SPEED * (entity.inWater ? WATER_RUN : 1),
             entity.surface?.damping || RUN_DAMPING,
             dt
         );
@@ -116,7 +133,14 @@ export function processEntityFromWorld(
         }
     }
 
-    if (!input.jumping) {
+    const climb = entity.onLadder ? input.climb || 0 : 0;
+    entity.isClimbing =
+        entity.onLadder && !pressed && (entity.isClimbing || climb != 0);
+
+    if (entity.onLadder && pressed) {
+        entity.isJump = true;
+        velocity.y = 0;
+    } else if (!jumping || entity.inWater || entity.isClimbing) {
         entity.isJump = false;
     } else if (entity.isGround) {
         entity.isJump = true;
@@ -129,9 +153,15 @@ export function processEntityFromWorld(
         entity.wallTime = 0;
     }
 
+    if (entity.isClimbing) {
+        velocity.y = climb * CLIMB_SPEED;
+    }
+
     const previousFall = velocity.y;
 
-    if (entity.isJump) {
+    if (entity.isClimbing) {
+        // Gravity does not apply while holding the ladder.
+    } else if (entity.isJump) {
         const boostLeft = (velocity.y + JUMP_SPEED) / JUMP_ACCELERATION;
 
         if (boostLeft > dt) {
@@ -141,6 +171,9 @@ export function processEntityFromWorld(
             velocity.y = -JUMP_SPEED + GRAVITY * (dt - boostLeft);
             entity.isJump = false;
         }
+    } else if (entity.inWater) {
+        const target = jumping ? -SWIM_SPEED : SINK_SPEED;
+        velocity.y = approach(velocity.y, target, WATER_DAMPING, dt);
     } else {
         velocity.y = Math.min(
             velocity.y + GRAVITY * dt,
@@ -167,6 +200,9 @@ export function processEntityFromWorld(
 
     entity.isGround = false;
     entity.isSlipping = false;
+    const wasInWater = entity.inWater;
+    entity.inWater = false;
+    entity.onLadder = false;
     entity.surface = undefined;
     let wall = 0;
     let dead = false;
@@ -184,6 +220,10 @@ export function processEntityFromWorld(
                 worldCollisionSystem.remove(item);
                 entity.score++;
             }
+        } else if (type.zone == 'water') {
+            entity.inWater = true;
+        } else if (type.zone == 'ladder') {
+            entity.onLadder = true;
         } else if (type.hazard) {
             dead = true;
         } else if (collision.overlaps) {
@@ -212,6 +252,11 @@ export function processEntityFromWorld(
         entity.wallSide = wall;
         entity.wallTime = WALL_GRACE_TIME;
         entity.isSlipping = input.direction == wall;
+    }
+
+    // Swimming out of the water turns into a jump, enough to reach a ledge.
+    if (wasInWater && !entity.inWater && jumping && velocity.y < 0) {
+        entity.isJump = true;
     }
 
     entity.position = movePlayer;
