@@ -60,7 +60,7 @@ src/
   main.ts        LÖVE callbacks, level and rendering
   collision.ts   Vector2, Rect and collision resolution
   conf.ts        LÖVE window configuration
-  dynamic/       Player, tiles, input and per-frame update
+  dynamic/       Player, level, tile types, input and per-frame update
   types/         Shared tuple types
   utils/         Helpers and shared interfaces
 test/            Headless Lua tests and benchmark

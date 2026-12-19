@@ -2,6 +2,8 @@ import { CreateClosureCallable, PrintLineGenerator } from '@utils/utilities';
 import { CollisionSystem, LinearCollision, Vector2 } from '@/collision';
 import { rangeAxis2D } from '@utils/generator';
 import { createColor } from '@utils/colors';
+import { demoLevel } from '@/dynamic/level';
+import { tileType } from '@/dynamic/tiles';
 import { Tile } from '@/dynamic/tile';
 import {
     updateEntity,
@@ -9,23 +11,7 @@ import {
     processEntityFromWorld,
 } from '@/dynamic/update';
 import RGB from '@/types/color';
-import Color from '@/types/color';
 import DynamicEntity from '@/dynamic/entities/DynamicEntity';
-
-// 16x16
-const levelMap = [
-    4, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 3, 0, 4, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 1, 4, 0, 0, 4, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1, 4, 0,
-    0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 0, 4, 0, 0, 2, 2, 2, 0, 0,
-    0, 1, 1, 1, 1, 4, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 0, 4,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 3, 4, 0, 0, 0, 0, 0, 0, 2, 2, 2,
-    0, 0, 1, 4, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 0, 4, 0, 0,
-    0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 4, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    1, 4, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 0, 0, 0, 0, 1, 4, 3, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1,
-];
 
 /* World variables */
 const defaultColor: RGB = [1, 1 / 2, 0];
@@ -49,13 +35,12 @@ love.load = () => {
     love.window.setVSync(1);
 
     const size = love.window.getMode();
-    const colors: Array<Color> = [];
 
     level = [];
     sizeWindows = [size[0], size[1]];
     worldCollisionSystem = new LinearCollision<Tile>();
     player = new DynamicEntity(
-        new Vector2(sizeWindows[0] / 2, 0),
+        new Vector2(demoLevel.spawn.x, demoLevel.spawn.y),
         new Vector2(24, 48),
         defaultSpeedGravity,
         defaultMoveSpeed,
@@ -65,24 +50,20 @@ love.load = () => {
     player.jumpGravity = defaultSpeedGravity;
     player.moveSpeed = defaultMoveSpeed;
 
-    colors[1] = createColor(98, 205, 252);
-    colors[2] = createColor(101, 217, 230);
-    colors[3] = createColor(105, 255, 237);
-    colors[4] = createColor(94, 242, 192);
-    colors[5] = createColor(114, 110, 255);
+    const { width, height, tileSize, tiles } = demoLevel;
 
-    rangeAxis2D(16, 16).forEach((v, i) => {
-        const id = levelMap[i];
-        const size = 30;
-        const item = new Tile(
-            new Vector2(v[0] * size, v[1] * size),
-            new Vector2(size, size),
-            id
-        );
+    rangeAxis2D(width, height).forEach((v, i) => {
+        const id = tiles[i];
 
         if (id > 0) {
-            item.color = colors[id];
-            level.push(item);
+            level.push(
+                new Tile(
+                    new Vector2(v[0] * tileSize, v[1] * tileSize),
+                    new Vector2(tileSize, tileSize),
+                    id,
+                    tileType(id).color
+                )
+            );
         }
     });
 
@@ -111,7 +92,7 @@ love.update = (dt: number) => {
         moving,
         input,
         worldCollisionSystem,
-        sizeWindows,
+        demoLevel,
         level
     );
 };

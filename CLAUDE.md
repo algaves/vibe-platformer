@@ -32,11 +32,11 @@ yarn bench                 # build, then time LinearCollision.move
 
 ## Architecture
 
-**`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks, the level data, horizontal inertia (the `moving` vector, damped by 0.7 and clamped to ±7 per frame) and rendering. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD.
+**`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks, tile creation, horizontal inertia (the `moving` vector, damped by 0.7 and clamped to ±7 per frame) and rendering. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD.
 
-**`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`. `update.ts` reads the keyboard (`readInputControl`), applies horizontal input (`updateEntity`) and does gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). `controlEntity` is currently unused, as are the `running` and `scratch` input flags.
+**`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`; `tiles.ts` is the registry of tile types; `level.ts` holds the level. `update.ts` reads the keyboard (`readInputControl`), applies horizontal input (`updateEntity`) and does gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). `controlEntity` is currently unused, as are the `running` and `scratch` input flags.
 
-The level is a flat, row-major 16×16 array of tile ids with 30px tiles. The id picks both colour and behaviour: `0` empty, `3` collectible (passed through, removed and scored on contact), `4` wall-slide when touched from the side, any other id solid.
+A `Level` has its size, tile size, spawn point and a flat, row-major array of tile ids; falling below it respawns the player. `tileType(id)` gives colour, collision response and effect (`collectible`, `wallSlide`); `0` is empty and unknown ids are solid.
 
 **`src/collision.ts`** is a small AABB library modelled on Lua's `bump.lua`, and also defines `Vector2` and `Rect`, which the rest of the code builds on.
 
