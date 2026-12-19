@@ -15,7 +15,7 @@
 ## Checklist
 
 - [ ] The title and commits follow Conventional Commits
-- [ ] `yarn typecheck` and `yarn build` pass
+- [ ] `yarn typecheck` and `yarn test` pass
 - [ ] `yarn format:check` passes
 - [ ] No new ESLint errors
 - [ ] I played the game and checked the change
