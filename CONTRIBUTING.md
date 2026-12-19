@@ -72,7 +72,7 @@ docs: describe the controls in the README
 - Keep one topic per pull request.
 - Describe what changed, why, and how you verified it.
 - Link related issues with `Closes #<number>`.
-- Do not include AI session links (such as `claude.ai/code/...`) in commits or pull request descriptions.
+- Do not include AI session links (such as `claude.ai/code/...`) in commits or pull request descriptions, or "Generated with Claude Code" footers in pull request descriptions.
 - Add user-visible changes to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md).
 
 ## Checks

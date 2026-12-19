@@ -12,6 +12,7 @@ Decisions and context that the code and git history do not explain. Add an entry
 - **2026-12-19:** The ponytail skills are copied from `dietrichgebert/ponytail` at commit `c018488` (MIT), with `model: haiku` added.
 - **2026-12-19:** TypeScript stays on the exact version that `typescript-to-lua` requires (6.0.2 for 1.37.5), even when a newer one exists.
 - **2026-12-19:** Branches are named by category (`development/`, `fixing/`, `refactoring/`, `documentation/`, `maintenance/`, `release/`); commits keep the Conventional Commits types.
+- **2026-12-19:** Pull request descriptions carry no "Generated with Claude Code" footer (`attribution.pr` is empty). Commits keep the `Co-Authored-By` trailer.
 
 ## Context
 
