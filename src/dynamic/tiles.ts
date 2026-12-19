@@ -7,7 +7,7 @@ export interface TileType {
     readonly response: 'slide' | 'cross';
     /** Removed on contact and added to the score. */
     readonly collectible?: boolean;
-    /** Touching it from the side slows the fall and allows jumping. */
+    /** Allows sliding down and jumping off its sides. */
     readonly wallSlide?: boolean;
 }
 
