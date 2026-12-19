@@ -10,6 +10,8 @@ class DynamicEntity extends Rect {
     public isGround: boolean;
     public isSlipping: boolean;
     public score: number;
+    /** Tile stood on, as of the previous frame. */
+    public riding?: Rect;
     /** Zones overlapped on the previous frame. */
     public inWater: boolean;
     public onLadder: boolean;

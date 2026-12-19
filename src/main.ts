@@ -5,6 +5,7 @@ import { rangeAxis2D } from '@utils/generator';
 import { createColor } from '@utils/colors';
 import { demoLevel } from '@/dynamic/level';
 import { tileType } from '@/dynamic/tiles';
+import { MovingPlatform, movePlatforms } from '@/dynamic/platforms';
 import { Tile } from '@/dynamic/tile';
 import { readInputControl, processEntityFromWorld } from '@/dynamic/update';
 import RGB from '@/types/color';
@@ -18,6 +19,7 @@ let player: DynamicEntity;
 
 /* Game variables */
 let level: Tile[];
+let platforms: MovingPlatform[];
 let sizeWindows: [number, number];
 let worldCollisionSystem: CollisionSystem<Tile>;
 const backgroundColor: [number, number, number] = createColor(92, 164, 240);
@@ -53,10 +55,15 @@ love.load = () => {
         }
     });
 
+    platforms = demoLevel.platforms.map((path) => new MovingPlatform(path));
+    platforms.forEach((platform) => level.push(platform));
+
     level.forEach((item) => worldCollisionSystem.add(item));
 };
 
 love.update = (dt: number) => {
+    movePlatforms(dt, platforms, player, worldCollisionSystem, demoLevel);
+
     player = processEntityFromWorld(
         dt,
         player,

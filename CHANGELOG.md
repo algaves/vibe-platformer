@@ -12,6 +12,7 @@ Notable changes to this project are documented here. The format is based on [Kee
 - One-way platforms (`oneWay` response).
 - Ice and conveyor tiles.
 - Water and ladders. On a ladder, `up` climbs and only `Space` jumps.
+- Moving platforms that carry and push the player.
 - Headless tests (`yarn test`) and a benchmark (`yarn bench`) for the collision library.
 - `CLAUDE.md`, `MEMORY.md`, `CONTRIBUTING.md` and this changelog.
 - Pull request and issue templates.

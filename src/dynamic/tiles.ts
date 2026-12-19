@@ -50,6 +50,8 @@ const tileTypes: Record<number, TileType> = {
     10: { color: createColor(80, 80, 90), response: 'slide', push: -120 },
     11: { color: createColor(40, 90, 200), response: 'cross', zone: 'water' },
     12: { color: createColor(150, 100, 50), response: 'cross', zone: 'ladder' },
+    // Moving platforms; not used in the tile array.
+    13: { color: createColor(170, 110, 220), response: 'slide' },
 };
 
 /** Unknown ids behave as plain solid tiles. */

@@ -1,4 +1,5 @@
 import { Vector2 } from '@/collision';
+import { PlatformDefinition } from '@/dynamic/platforms';
 
 export interface Level {
     /** Size in tiles. */
@@ -10,6 +11,7 @@ export interface Level {
     readonly spawn: Vector2;
     /** Row-major tile ids, `width * height` long. */
     readonly tiles: number[];
+    readonly platforms: PlatformDefinition[];
 }
 
 export const demoLevel: Level = {
@@ -30,4 +32,5 @@ export const demoLevel: Level = {
         0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1,
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     ],
+    platforms: [],
 };

@@ -41,7 +41,7 @@ const WALL_KICK_TIME = 0.12;
 /** How long after leaving a wall a jump still counts. */
 const WALL_GRACE_TIME = 0.1;
 /** Longer frames are slowed down instead of simulated in one big step. */
-const MAX_DT = 1 / 30;
+export const MAX_DT = 1 / 30;
 
 /** Moves `value` towards `target`, the same amount per second at any frame rate. */
 function approach(
@@ -86,10 +86,11 @@ export function readInputControl(): Input {
     };
 }
 
-function respawn(entity: DynamicEntity, level: Level) {
+export function respawn(entity: DynamicEntity, level: Level) {
     entity.position.assign(level.spawn);
     entity.velocity.assign(new Vector2());
     entity.surface = undefined;
+    entity.riding = undefined;
     entity.wallTime = 0;
     entity.kickTime = 0;
     entity.isJump = false;
@@ -204,6 +205,7 @@ export function processEntityFromWorld(
     entity.inWater = false;
     entity.onLadder = false;
     entity.surface = undefined;
+    entity.riding = undefined;
     let wall = 0;
     let dead = false;
 
@@ -235,6 +237,7 @@ export function processEntityFromWorld(
         } else if (side == DirectionRect.bottom) {
             entity.isGround = true;
             entity.surface = type;
+            entity.riding = item;
             velocity.y = 0;
         } else if (side == DirectionRect.top) {
             entity.isJump = false;
