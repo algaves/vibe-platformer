@@ -25,6 +25,18 @@ export enum DirectionRect {
 //const touchResponse: ResponseFuntion
 const crossResponse: ResponseFuntion = (goal, a, b) => {};
 
+/** Solid only for a rect that was above `b` before the vertical pass. */
+const oneWayResponse: ResponseFuntion = <T extends Rect>(
+    goal: Vector2,
+    a: T,
+    b: T
+) => {
+    // Tolerance for the rounding of a rect resting on top.
+    if (goal.y > 0 && a.bottom - goal.y <= b.top + 0.001) {
+        a.bottom = b.top;
+    }
+};
+
 //const bounceResponse: ResponseFuntion
 const slideResponse: ResponseFuntion = <T extends Rect>(
     goal: Vector2,
@@ -60,6 +72,7 @@ const defaultResponseDictionary: ResponseDictionary = new Map();
 defaultResponseDictionary.set('cross', crossResponse);
 //defaultResponseDictionary.set('bounce', bounceResponse)
 defaultResponseDictionary.set('slide', slideResponse);
+defaultResponseDictionary.set('oneWay', oneWayResponse);
 defaultResponseDictionary.set('', emptyResponse);
 
 const resolveAxisCollisition = <T extends Rect>(

@@ -3,8 +3,11 @@ import RGB from '@/types/color';
 
 export interface TileType {
     readonly color: RGB;
-    /** Name of the collision response; `slide` blocks, `cross` lets through. */
-    readonly response: 'slide' | 'cross';
+    /**
+     * Name of the collision response: `slide` blocks, `cross` lets through,
+     * `oneWay` blocks only from above.
+     */
+    readonly response: 'slide' | 'cross' | 'oneWay';
     /** Removed on contact and added to the score. */
     readonly collectible?: boolean;
     /** Allows sliding down and jumping off its sides. */
@@ -25,6 +28,7 @@ const tileTypes: Record<number, TileType> = {
         response: 'slide',
         wallSlide: true,
     },
+    5: { color: createColor(184, 134, 78), response: 'oneWay' },
 };
 
 /** Unknown ids behave as plain solid tiles. */
