@@ -73,24 +73,76 @@ test('a long fall with slow frames does not pass through the floor', function()
     assert(entity.isGround, 'should be on the ground')
 end)
 
-test('wall slide holds, slides while jump is held, and jumps once away', function()
-    for _, fps in ipairs({ 30, 60, 144 }) do
-        local system = new(collision.LinearCollision)
-        for row = 0, 40 do
-            system:add(new(Tile, new(Vector2, 120, row * 30), new(Vector2, 30, 30), 4, { 1, 1, 1 }))
-        end
-        local entity = new(Entity, new(Vector2, 96, 300), new(Vector2, 24, 48), { 1, 1, 1 })
+local function wallScene()
+    local system = new(collision.LinearCollision)
+    for row = 0, 60 do
+        system:add(new(Tile, new(Vector2, 120, row * 30), new(Vector2, 30, 30), 4, { 1, 1, 1 }))
+    end
+    return new(Entity, new(Vector2, 90, 300), new(Vector2, 24, 48), { 1, 1, 1 }), system
+end
 
+test('walls: slide only while pushing, and jump away on a new press', function()
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local entity, system = wallScene()
         run(entity, system, fps, 0.5, 1, false)
         assert(entity.isSlipping, 'slipping at ' .. fps)
         local y = entity.y
         run(entity, system, fps, 1, 1, false)
-        near(entity.y, y, 1, 'held on the wall at ' .. fps)
-        run(entity, system, fps, 1, 1, true)
-        near(entity.y - y, 44, 3, 'slide with jump held at ' .. fps)
+        near(entity.y - y, 80, 4, 'slide speed at ' .. fps)
+
         y = entity.y
-        run(entity, system, fps, 0.3, -1, true)
-        assert(entity.y < y - 60, 'wall jump at ' .. fps)
+        run(entity, system, fps, 0.3, 0, false)
+        assert(not entity.isSlipping and entity.y - y > 60, 'free fall after release at ' .. fps)
+
+        entity, system = wallScene()
+        run(entity, system, fps, 0.5, 1, false)
+        y = entity.y
+        local x = entity.x
+        run(entity, system, fps, 0.2, 1, true)
+        assert(entity.x < x - 10, 'kicked away at ' .. fps)
+        assert(entity.y < y - 40, 'jumped up at ' .. fps)
+
+        entity, system = wallScene()
+        run(entity, system, fps, 0.2, 1, true)
+        run(entity, system, fps, 0.5, 1, true)
+        assert(entity.isSlipping and entity.x == 96, 'holding jump does not wall jump at ' .. fps)
+    end
+end)
+
+test('the demo chimney can be climbed, collecting its three coins', function()
+    local demo = require('dynamic.level').demoLevel
+    local tileType = require('dynamic.tiles').tileType
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local system, tiles = new(collision.LinearCollision), {}
+        for i, id in ipairs(demo.tiles) do
+            if id > 0 then
+                local x, y = (i - 1) % demo.width, math.floor((i - 1) / demo.width)
+                local tile = new(Tile, new(Vector2, x * 30, y * 30), new(Vector2, 30, 30), id, tileType(id).color)
+                system:add(tile)
+                tiles[#tiles + 1] = tile
+            end
+        end
+        local entity = new(Entity, new(Vector2, 33, 372), new(Vector2, 24, 48), { 1, 1, 1 })
+        local direction, jumping, highest = -1, false, entity.y
+        for _ = 1, fps * 8 do
+            local onWall = not entity.isGround and entity.wallTime > 0 and entity.wallSide == direction
+            if entity.isGround then
+                jumping = true
+            elseif onWall and entity.velocity.y > -100 and entity.y < 300 then
+                -- Release for one frame, then press again and head for the other wall.
+                if jumping then
+                    jumping = false
+                else
+                    jumping = true
+                    direction = -direction
+                end
+            end
+            local input = { id = 0, direction = direction, jumping = jumping, running = false, scratch = false }
+            update.processEntityFromWorld(1 / fps, entity, input, system, demo, tiles)
+            highest = math.min(highest, entity.y)
+        end
+        assert(highest < 30, 'highest y at ' .. fps .. ': ' .. highest)
+        harness.equal(entity.score, 3, 'coins at ' .. fps)
     end
 end)
 

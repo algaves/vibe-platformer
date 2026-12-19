@@ -12,7 +12,7 @@ The level is `demoLevel` in `src/dynamic/level.ts`: `width` × `height` tiles of
 | `0`     | Empty                                                  |
 | `1` `2` | Solid                                                  |
 | `3`     | Collectible: passed through, removed and scored        |
-| `4`     | Wall slide when touched from the side, solid otherwise |
+| `4`     | Wall slide and wall jump from the side, solid otherwise |
 
 To add a tile type:
 

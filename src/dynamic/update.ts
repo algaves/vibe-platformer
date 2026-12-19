@@ -22,8 +22,12 @@ const JUMP_ACCELERATION = 4000;
 const JUMP_SPEED = 600;
 /** Keeps one step shorter than a tile, so nothing is skipped over. */
 const MAX_FALL_SPEED = 800;
-const WALL_SLIDE_SPEED = 400 / 9;
-const WALL_DAMPING = 0.25;
+const WALL_SLIDE_SPEED = 80;
+const WALL_KICK_SPEED = 300;
+/** Short enough to reach the other wall of a two-tile chimney. */
+const WALL_KICK_TIME = 0.12;
+/** How long after leaving a wall a jump still counts. */
+const WALL_GRACE_TIME = 0.1;
 /** Longer frames are slowed down instead of simulated in one big step. */
 const MAX_DT = 1 / 30;
 
@@ -84,26 +88,40 @@ export function processEntityFromWorld(
         velocity.assign(new Vector2());
     }
 
-    velocity.x = approach(
-        velocity.x,
-        input.direction * RUN_SPEED,
-        RUN_DAMPING,
-        dt
-    );
+    const pressed = input.jumping && !entity.jumpHeld;
+    entity.jumpHeld = input.jumping;
+    entity.wallTime = Math.max(0, entity.wallTime - dt);
+    entity.kickTime = Math.max(0, entity.kickTime - dt);
 
-    if (input.direction == 0 && Math.abs(velocity.x) < 1) {
-        velocity.x = 0;
+    if (entity.kickTime == 0) {
+        velocity.x = approach(
+            velocity.x,
+            input.direction * RUN_SPEED,
+            RUN_DAMPING,
+            dt
+        );
+
+        if (input.direction == 0 && Math.abs(velocity.x) < 1) {
+            velocity.x = 0;
+        }
     }
 
     if (!input.jumping) {
         entity.isJump = false;
     } else if (entity.isGround) {
         entity.isJump = true;
+    } else if (pressed && entity.wallTime > 0) {
+        velocity.x = -entity.wallSide * WALL_KICK_SPEED;
+        velocity.y = 0;
+        entity.isJump = true;
+        entity.isSlipping = false;
+        entity.kickTime = WALL_KICK_TIME;
+        entity.wallTime = 0;
     }
 
     const previousFall = velocity.y;
 
-    if (entity.isJump && !entity.isSlipping) {
+    if (entity.isJump) {
         const boostLeft = (velocity.y + JUMP_SPEED) / JUMP_ACCELERATION;
 
         if (boostLeft > dt) {
@@ -113,11 +131,11 @@ export function processEntityFromWorld(
             velocity.y = -JUMP_SPEED + GRAVITY * (dt - boostLeft);
             entity.isJump = false;
         }
-    } else if (entity.isSlipping) {
-        const target = input.jumping ? WALL_SLIDE_SPEED : 0;
-        velocity.y = approach(velocity.y, target, WALL_DAMPING, dt);
     } else {
-        velocity.y = Math.min(velocity.y + GRAVITY * dt, MAX_FALL_SPEED);
+        velocity.y = Math.min(
+            velocity.y + GRAVITY * dt,
+            entity.isSlipping ? WALL_SLIDE_SPEED : MAX_FALL_SPEED
+        );
     }
 
     // Averaging both speeds keeps the jump height independent of `dt`.
@@ -134,10 +152,12 @@ export function processEntityFromWorld(
 
     entity.isGround = false;
     entity.isSlipping = false;
+    let wall = 0;
 
     collisions.forEach((collision) => {
         const item = collision.other;
         const type = tileType(item.id);
+        const side = collision.collisionItem;
 
         if (type.collectible) {
             const index = tiles.indexOf(item);
@@ -147,27 +167,28 @@ export function processEntityFromWorld(
                 worldCollisionSystem.remove(item);
                 entity.score++;
             }
-
+        } else if (collision.response != 'slide') {
             return;
-        } else if (
-            type.wallSlide &&
-            [DirectionRect.left, DirectionRect.right].includes(
-                collision.collisionItem as DirectionRect
-            )
-        ) {
-            entity.isSlipping = true;
+        } else if (side == DirectionRect.bottom) {
             entity.isGround = true;
+            velocity.y = 0;
+        } else if (side == DirectionRect.top) {
             entity.isJump = false;
+            velocity.y = 0;
         } else {
-            if (collision.collisionItem == DirectionRect.bottom) {
-                entity.isGround = true;
-                velocity.y = 0;
-            } else if (collision.collisionItem == DirectionRect.top) {
-                entity.isJump = false;
-                velocity.y = 0;
+            velocity.x = 0;
+
+            if (type.wallSlide) {
+                wall = side == DirectionRect.right ? 1 : -1;
             }
         }
     });
+
+    if (wall != 0 && !entity.isGround) {
+        entity.wallSide = wall;
+        entity.wallTime = WALL_GRACE_TIME;
+        entity.isSlipping = input.direction == wall;
+    }
 
     entity.position = movePlayer;
 

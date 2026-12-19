@@ -39,6 +39,8 @@ yarn love
 | Move right | `Right` / `D`        |
 | Jump       | `Space` / `W` / `Up` |
 
+On the green walls, hold towards the wall to slide and press jump again to kick off.
+
 ## Scripts
 
 | Command          | Description                                         |

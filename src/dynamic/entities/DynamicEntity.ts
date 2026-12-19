@@ -9,6 +9,14 @@ class DynamicEntity extends Rect {
     public isGround: boolean;
     public isSlipping: boolean;
     public score: number;
+    /** Jump was down on the previous frame. */
+    public jumpHeld: boolean;
+    /** Side of the last wall touched in the air: -1 left, 1 right. */
+    public wallSide: number;
+    /** Seconds left to jump off that wall. */
+    public wallTime: number;
+    /** Seconds left of a wall jump, while horizontal input is ignored. */
+    public kickTime: number;
 
     constructor(position: Vector2, size: Vector2, color: RGB) {
         super(position, size);
@@ -19,6 +27,10 @@ class DynamicEntity extends Rect {
         this.isGround = false;
         this.isSlipping = false;
         this.score = 0;
+        this.jumpHeld = false;
+        this.wallSide = 0;
+        this.wallTime = 0;
+        this.kickTime = 0;
     }
 }
 
