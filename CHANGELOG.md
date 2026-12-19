@@ -10,6 +10,7 @@ Notable changes to this project are documented here. The format is based on [Kee
 - Walls: slide only while pushing into them, and press jump again to kick off.
 - Trampolines and spikes, with `bounce` and `touch` responses.
 - One-way platforms (`oneWay` response).
+- Ice and conveyor tiles.
 - Headless tests (`yarn test`) and a benchmark (`yarn bench`) for the collision library.
 - `CLAUDE.md`, `MEMORY.md`, `CONTRIBUTING.md` and this changelog.
 - Pull request and issue templates.

@@ -14,6 +14,10 @@ export interface TileType {
     readonly trampoline?: boolean;
     /** Sends the player back to the spawn point. */
     readonly hazard?: boolean;
+    /** Share of the run speed gap left after 1/60 s of standing on it. */
+    readonly damping?: number;
+    /** Speed in pixels per second added to whoever stands on it. */
+    readonly push?: number;
     /** Allows sliding down and jumping off its sides. */
     readonly wallSlide?: boolean;
 }
@@ -39,6 +43,9 @@ const tileTypes: Record<number, TileType> = {
         trampoline: true,
     },
     7: { color: createColor(220, 60, 60), response: 'touch', hazard: true },
+    8: { color: createColor(225, 245, 255), response: 'slide', damping: 0.98 },
+    9: { color: createColor(120, 120, 130), response: 'slide', push: 120 },
+    10: { color: createColor(80, 80, 90), response: 'slide', push: -120 },
 };
 
 /** Unknown ids behave as plain solid tiles. */

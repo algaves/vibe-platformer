@@ -211,4 +211,34 @@ test('spikes send the player back to the spawn point', function()
     end
 end)
 
+-- Distance travelled in 3 s after releasing the key at full speed.
+local function coast(id, fps)
+    local entity, system = row(id)
+    run(entity, system, fps, 1.5, 1, false)
+    local x = entity.x
+    run(entity, system, fps, 3, 0, false)
+    return entity.x - x
+end
+
+test('ice keeps momentum', function()
+    local expected = coast(8, 60)
+    assert(expected > 200, 'ice distance: ' .. expected)
+    near(coast(8, 30), expected, 8, 'ice at 30')
+    near(coast(8, 144), expected, 8, 'ice at 144')
+    assert(coast(1, 60) < 20, 'normal ground stops quickly')
+end)
+
+test('conveyors carry an idle player, and add no momentum of their own', function()
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        for id, speed in pairs({ [9] = 120, [10] = -120 }) do
+            local entity, system = row(id)
+            run(entity, system, fps, 0.5, 0, false)
+            local x = entity.x
+            run(entity, system, fps, 1, 0, false)
+            near(entity.x - x, speed, 3, 'drift at ' .. fps)
+            harness.equal(entity.velocity.x, 0, 'momentum')
+        end
+    end
+end)
+
 harness.done()
