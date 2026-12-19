@@ -1,5 +1,7 @@
 import { CollisionSystem, DirectionRect, Vector2 } from '@/collision';
+import { Level } from '@/dynamic/level';
 import { Tile } from '@/dynamic/tile';
+import { tileType } from '@/dynamic/tiles';
 import DynamicEntity from '@/dynamic/entities/DynamicEntity';
 import PrimitiveVector2 from '@/types/vector2';
 
@@ -90,13 +92,12 @@ export function processEntityFromWorld(
     move: Vector2,
     input: Input,
     worldCollisionSystem: CollisionSystem<Tile>,
-    size: PrimitiveVector2,
-    level: Tile[]
+    level: Level,
+    tiles: Tile[]
 ) {
-    if (entity.y > size[1]) {
-        entity.position.assign(
-            new Vector2(size[0] / 2, entity.y % (size[1] + entity.height))
-        );
+    if (entity.y > level.height * level.tileSize) {
+        entity.position.assign(level.spawn);
+        entity.jumpGravity = 0;
     }
 
     move.y += entity.jumpGravity * dt;
@@ -104,13 +105,7 @@ export function processEntityFromWorld(
     const [movePlayer, collisions] = worldCollisionSystem.move(
         move,
         entity,
-        <T>(a: T, b: T) => {
-            if ((b as Tile).id == 3) {
-                return 'cross';
-            }
-
-            return 'slide';
-        }
+        <T>(a: T, b: T) => tileType((b as Tile).id).response
     );
 
     entity.isGround = false;
@@ -118,19 +113,20 @@ export function processEntityFromWorld(
 
     collisions.forEach((collision) => {
         const item = collision.other;
+        const type = tileType(item.id);
 
-        if (item.id == 3) {
-            const index = level.indexOf(item);
+        if (type.collectible) {
+            const index = tiles.indexOf(item);
 
             if (index > -1) {
-                level.splice(index, 1);
+                tiles.splice(index, 1);
                 worldCollisionSystem.remove(item);
                 entity.score++;
             }
 
             return;
         } else if (
-            item.id == 4 &&
+            type.wallSlide &&
             [DirectionRect.left, DirectionRect.right].includes(
                 collision.collisionItem as DirectionRect
             )

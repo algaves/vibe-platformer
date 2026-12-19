@@ -5,20 +5,19 @@ description: Use when changing the level layout or adding a new tile type.
 
 # Edit the level
 
-The level is `levelMap` in `src/main.ts`: a flat, row-major array for a 16×16 grid, so the index is `y * 16 + x`. It must keep exactly 256 entries. Tiles are 30px.
+The level is `demoLevel` in `src/dynamic/level.ts`: `width` × `height` tiles of `tileSize` pixels, a `spawn` point in pixels and a flat, row-major `tiles` array (index `y * width + x`, exactly `width * height` entries). Keep the space below the spawn point open. Falling below the level respawns the player.
 
-| Id        | Behavior                                                  |
-| --------- | --------------------------------------------------------- |
-| `0`       | Empty                                                     |
-| `3`       | Collectible: passed through, removed and scored           |
-| `4`       | Wall slide when touched from the side, solid otherwise    |
-| `1` `2` `5` | Solid                                                   |
+| Id      | Behavior                                               |
+| ------- | ------------------------------------------------------ |
+| `0`     | Empty                                                  |
+| `1` `2` | Solid                                                  |
+| `3`     | Collectible: passed through, removed and scored        |
+| `4`     | Wall slide when touched from the side, solid otherwise |
 
 To add a tile type:
 
-1. Pick an unused id and set `colors[id]` in `love.load`; a tile without a color entry breaks drawing.
-2. For non-solid behavior, return a response name from the filter passed to `worldCollisionSystem.move` in `processEntityFromWorld` (`src/dynamic/update.ts`).
-3. Handle the effect in the `collisions.forEach` loop of the same function.
-4. Update this table.
+1. Add an entry to `tileTypes` in `src/dynamic/tiles.ts` with its color and collision response (unknown ids behave as solid).
+2. For a new effect, add a flag to `TileType` and handle it in the `collisions.forEach` loop of `processEntityFromWorld` (`src/dynamic/update.ts`).
+3. Update this table.
 
-The player spawns at the horizontal center, at `y = 0`, so keep that column open at the top. Check the result with the `verify-game` skill.
+Check the result with the `verify-game` skill.
