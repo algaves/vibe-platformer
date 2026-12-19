@@ -18,6 +18,8 @@ The level is `demoLevel` in `src/dynamic/level.ts`: `width` × `height` tiles of
 | `7`      | Spikes: respawn at the spawn point                      |
 | `8`      | Ice: slow to start and stop                             |
 | `9` `10` | Conveyor: pushes right / left                           |
+| `11`     | Water: slow fall, hold jump to swim                     |
+| `12`     | Ladder: up and down to climb, `Space` to jump off       |
 
 To add a tile type:
 

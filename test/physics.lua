@@ -241,4 +241,68 @@ test('conveyors carry an idle player, and add no momentum of their own', functio
     end
 end)
 
+-- A two tile wide column of `id` tiles from y = 0 to 600, with the player inside.
+local function pool(id)
+    local system = new(collision.LinearCollision)
+    for r = 10, 19 do
+        for c = 2, 4 do
+            system:add(new(Tile, new(Vector2, c * 30, r * 30), new(Vector2, 30, 30), id, { 1, 1, 1 }))
+        end
+    end
+    return new(Entity, new(Vector2, 90, 400), new(Vector2, 24, 48), { 1, 1, 1 }), system
+end
+
+local function act(entity, system, fps, seconds, keys, each)
+    for _ = 1, math.floor(fps * seconds + 0.5) do
+        local input = { id = 0, direction = 0, jumping = false, running = false, scratch = false }
+        for key, value in pairs(keys) do
+            input[key] = value
+        end
+        update.processEntityFromWorld(1 / fps, entity, input, system, map, {})
+        if each then
+            each(entity)
+        end
+    end
+end
+
+test('water slows the fall and can be swum out of', function()
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local entity, system = pool(11)
+        act(entity, system, fps, 0.8, {})
+        local y = entity.y
+        act(entity, system, fps, 0.5, {})
+        near(entity.y - y, 50, 3, 'sinking at ' .. fps)
+        local highest = entity.y
+        act(entity, system, fps, 3, { jumping = true }, function(e)
+            highest = math.min(highest, e.y)
+        end)
+        assert(highest < 200, 'jumped out of the water at ' .. fps .. ': ' .. highest)
+    end
+end)
+
+test('ladders are climbed with up and down, and left by jumping or walking', function()
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local entity, system = pool(12)
+        act(entity, system, fps, 0.1, { climb = -1, jumping = true })
+        local y = entity.y
+        act(entity, system, fps, 0.5, { climb = -1, jumping = true })
+        near(entity.y - y, -75, 2, 'climbing at ' .. fps)
+        y = entity.y
+        act(entity, system, fps, 0.5, {})
+        near(entity.y, y, 0.01, 'holding on at ' .. fps)
+        act(entity, system, fps, 0.2, { climb = 1 })
+        near(entity.y - y, 30, 2, 'climbing down at ' .. fps)
+
+        y = entity.y
+        act(entity, system, fps, 0.15, { hop = true, jumping = true })
+        assert(entity.y < y - 40 and not entity.isClimbing, 'jumped off at ' .. fps)
+
+        entity, system = pool(12)
+        act(entity, system, fps, 0.2, { climb = -1, jumping = true })
+        y = entity.y
+        act(entity, system, fps, 0.6, { direction = 1 })
+        assert(not entity.isClimbing and entity.y > y + 30, 'walked off at ' .. fps)
+    end
+end)
+
 harness.done()
