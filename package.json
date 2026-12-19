@@ -5,6 +5,8 @@
     "watch": "yarn clean && tstl --watch",
     "build": "yarn clean && tstl",
     "love": "love dist",
+    "test": "yarn build && luajit test/collision.lua",
+    "bench": "yarn build && luajit test/benchmark.lua",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
     "format": "prettier --write src eslint.config.mjs",

@@ -14,11 +14,13 @@ yarn love                  # run dist/ (needs the `love` binary on PATH; does no
 yarn typecheck     # type check only
 yarn format:check  # `yarn format` to fix
 yarn lint
+yarn test                  # build, then run test/collision.lua with luajit
+yarn bench                 # build, then time LinearCollision.move
 ```
 
 - TypeScript is pinned to the exact version `typescript-to-lua` requires as a peer dependency; upgrade the two together.
 - The existing code already has lint errors (unused parameters, `any`), so compare against that baseline.
-- There are no tests or test runner. Verify changes with the type check, `yarn build`, and by playing the game.
+- Tests are plain Lua in `test/`, run by `luajit` against the built `dist/`; they cover what runs without LÖVE. Verify the rest by playing the game.
 
 ## TSTL constraints
 
