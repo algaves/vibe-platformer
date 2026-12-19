@@ -460,6 +460,9 @@ export interface CollisionSystem<T extends Rect> {
 
     remove(item: T): void;
 
+    /** Call after moving or resizing an item already in the system. */
+    update(item: T): void;
+
     move(
         move: Vector2,
         current: Rect,
@@ -496,17 +499,37 @@ export class LinearCollision<T extends Rect> implements CollisionSystem<T> {
         this.__items.delete(item);
     }
 
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    update(item: T) {}
+
+    /** Items that a move inside `area` may touch, in insertion order. */
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    protected query(area: Rect): T[] {
+        return this.items;
+    }
+
     move(
         move: Vector2,
         current: T,
         filter?: FilterFunction
     ): [Vector2, ColisionInformation<T>[]] {
         const rect = new Rect(current.position, current.size);
+        // Everything swept by the move, with a margin of one rect around it.
+        const area = new Rect(
+            new Vector2(
+                Math.min(rect.x, rect.x + move.x) - rect.width,
+                Math.min(rect.y, rect.y + move.y) - rect.height
+            ),
+            new Vector2(
+                Math.abs(move.x) + rect.width * 3,
+                Math.abs(move.y) + rect.height * 3
+            )
+        );
         const collisions = resolveCollision(
             this.__responses,
             move,
             rect,
-            this.items,
+            this.query(area),
             filter
         );
 
