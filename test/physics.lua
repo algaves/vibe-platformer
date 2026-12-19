@@ -122,13 +122,13 @@ test('the demo chimney can be climbed, collecting its three coins', function()
                 tiles[#tiles + 1] = tile
             end
         end
-        local entity = new(Entity, new(Vector2, 33, 372), new(Vector2, 24, 48), { 1, 1, 1 })
+        local entity = new(Entity, new(Vector2, 63, 432), new(Vector2, 24, 48), { 1, 1, 1 })
         local direction, jumping, highest = -1, false, entity.y
         for _ = 1, fps * 8 do
             local onWall = not entity.isGround and entity.wallTime > 0 and entity.wallSide == direction
             if entity.isGround then
                 jumping = true
-            elseif onWall and entity.velocity.y > -100 and entity.y < 300 then
+            elseif onWall and entity.velocity.y > -100 and entity.y < 320 then
                 -- Release for one frame, then press again and head for the other wall.
                 if jumping then
                     jumping = false
@@ -142,7 +142,9 @@ test('the demo chimney can be climbed, collecting its three coins', function()
             highest = math.min(highest, entity.y)
         end
         assert(highest < 30, 'highest y at ' .. fps .. ': ' .. highest)
-        harness.equal(entity.score, 3, 'coins at ' .. fps)
+        for _, tile in ipairs(tiles) do
+            assert(tile.id ~= 3 or tile.x >= 120, 'coin left in the chimney at ' .. fps)
+        end
     end
 end)
 
@@ -382,6 +384,24 @@ test('platforms push the player, and respawn them when crushed', function()
         end)
         assert(respawned, name .. ' crushed')
     end
+end)
+
+test('the demo level uses every tile type and spawns in open space', function()
+    local demo = require('dynamic.level').demoLevel
+    harness.equal(#demo.tiles, demo.width * demo.height, 'tile count')
+    local used = {}
+    for i, id in ipairs(demo.tiles) do
+        assert(id >= 0, 'unknown character at ' .. i)
+        used[id] = true
+        local x, y = (i - 1) % demo.width * 30, math.floor((i - 1) / demo.width) * 30
+        local spawn = demo.spawn
+        local overlaps = x < spawn.x + 24 and x + 30 > spawn.x and y < spawn.y + 48 and y + 30 > spawn.y
+        assert(not (overlaps and id > 0), 'spawn is blocked')
+    end
+    for id = 1, 12 do
+        assert(used[id], 'tile ' .. id .. ' is missing')
+    end
+    assert(#demo.platforms > 0, 'no moving platforms')
 end)
 
 harness.done()
