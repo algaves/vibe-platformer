@@ -13,6 +13,7 @@ Decisions and context that the code and git history do not explain. Add an entry
 - **2026-12-19:** TypeScript stays on the exact version that `typescript-to-lua` requires (6.0.2 for 1.37.5), even when a newer one exists.
 - **2026-12-19:** Branches are named by category (`development/`, `fixing/`, `refactoring/`, `documentation/`, `maintenance/`, `release/`); commits keep the Conventional Commits types.
 - **2026-12-19:** Pull request descriptions carry no "Generated with Claude Code" footer (`attribution.pr` is empty). Commits keep the `Co-Authored-By` trailer.
+- **2026-12-19:** The game uses `GridCollision`. In `yarn bench` it stays near 130 µs per move from 1024 to 4096 tiles, against 240–300 for the quadtree and 1700–8300 for the linear system. Use the quadtree only for items of very uneven sizes.
 
 ## Context
 

@@ -19,6 +19,10 @@ local systems = {
     grid = function()
         return new(require('broadphase.grid').GridCollision, 32)
     end,
+    quadtree = function()
+        -- Smaller than the random scenes, to cover items outside the bounds.
+        return new(require('broadphase.quadtree').QuadTreeCollision, rect(0, 0, 512, 512))
+    end,
 }
 local create
 
@@ -149,5 +153,6 @@ local function compare(name, factory)
 end
 
 compare('grid', systems.grid)
+compare('quadtree', systems.quadtree)
 
 harness.done()

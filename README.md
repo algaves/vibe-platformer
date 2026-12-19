@@ -59,6 +59,7 @@ yarn love
 src/
   main.ts        LÖVE callbacks, level and rendering
   collision.ts   Vector2, Rect and collision resolution
+  broadphase/    Grid and quadtree collision systems
   conf.ts        LÖVE window configuration
   dynamic/       Player, level, tile types, input and per-frame update
   types/         Shared tuple types

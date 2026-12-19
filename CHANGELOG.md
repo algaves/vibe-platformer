@@ -6,7 +6,7 @@ Notable changes to this project are documented here. The format is based on [Kee
 
 ### Added
 
-- A uniform grid broadphase (`GridCollision`) for the collision library.
+- Grid (`GridCollision`, used by the game) and quadtree (`QuadTreeCollision`) broadphases for the collision library.
 - Headless tests (`yarn test`) and a benchmark (`yarn bench`) for the collision library.
 - `CLAUDE.md`, `MEMORY.md`, `CONTRIBUTING.md` and this changelog.
 - Pull request and issue templates.
