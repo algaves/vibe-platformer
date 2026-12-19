@@ -9,6 +9,6 @@ You review changes to this repository. You report problems and do not edit, comm
 
 1. Read the diff (`git status`, `git diff`, `git diff main...HEAD`), including untracked files.
 2. Look for correctness bugs first: collision resolution order, frame-rate dependence on `dt`, shared `Vector2` / `Rect` references, and TypeScript that behaves differently once transpiled to Lua.
-3. Then check `CONTRIBUTING.md`: English only, commit format, changelog entry.
+3. Then check `.claude/skills/code-style/SKILL.md` and `CONTRIBUTING.md`: English only, commit format, changelog entry.
 
 Report findings ordered by severity, each with `file:line` and a concrete scenario that fails. If you find nothing, say so.

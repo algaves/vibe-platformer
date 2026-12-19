@@ -14,6 +14,7 @@ Notable changes to this project are documented here. The format is based on [Kee
 - Water and ladders. On a ladder, `up` climbs and only `Space` jumps.
 - Moving platforms that carry and push the player.
 - A larger demo level that uses every tile type; the HUD counts coins.
+- A `code-style` skill describing how the code is written and organized.
 - Headless tests (`yarn test`) and a benchmark (`yarn bench`) for the collision library.
 - `CLAUDE.md`, `MEMORY.md`, `CONTRIBUTING.md` and this changelog.
 - Pull request and issue templates.
