@@ -4,19 +4,26 @@
     "clean": "rimraf dist",
     "watch": "yarn clean && tstl --watch",
     "build": "yarn clean && tstl",
-    "love": "love dist"
+    "love": "love dist",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "format": "prettier --write src eslint.config.mjs",
+    "format:check": "prettier --check src eslint.config.mjs",
+    "typecheck": "tsc --noEmit -p ."
   },
   "author": "SealtielFreak",
   "license": "MIT",
   "devDependencies": {
-    "@typescript-eslint/eslint-plugin": "^8.38.0",
-    "@typescript-eslint/parser": "^8.38.0",
-    "eslint": "^9.32.0",
-    "love-typescript-definitions": "^11.5.1",
-    "prettier": "3.6.2",
-    "rimraf": "^6.0.1",
-    "typescript": "^5.8.2",
-    "typescript-to-lua": "^1.31.4",
+    "@eslint/js": "^10.0.1",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "love-typescript-definitions": "^11.5.3",
+    "prettier": "3.10.3",
+    "rimraf": "^6.1.5",
+    "typescript": "6.0.2",
+    "typescript-to-lua": "^1.37.5",
     "yarn": "^1.22.22"
   }
 }

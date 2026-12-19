@@ -1,0 +1,23 @@
+# Project memory
+
+Decisions and context that the code and git history do not explain. Add an entry when something is decided; remove it when it stops being true. Commands and architecture belong in `CLAUDE.md`.
+
+## Decisions
+
+- **2026-12-19:** All repository content is written in English.
+- **2026-12-19:** Commits and pull request titles follow Conventional Commits (see `CONTRIBUTING.md`).
+- **2026-12-19:** Commits and pull requests must not include Claude session links (`.claude/settings.json`).
+- **2026-12-19:** Project skills and subagent roles live in `.claude/` and are versioned with the code.
+- **2026-12-19:** Subagents run on Haiku; `advisor` runs on Sonnet and coordinates the coders. `gameplay-developer` uses ponytail at the ultra level.
+- **2026-12-19:** The ponytail skills are copied from `dietrichgebert/ponytail` at commit `c018488` (MIT), with `model: haiku` added.
+- **2026-12-19:** TypeScript stays on the exact version that `typescript-to-lua` requires (6.0.2 for 1.37.5), even when a newer one exists.
+- **2026-12-19:** Branches are named by category (`development/`, `fixing/`, `refactoring/`, `documentation/`, `maintenance/`, `release/`); commits keep the Conventional Commits types.
+
+## Context
+
+- `origin` is `algaves/vibe-platformer`; `upstream` is `SealtielFreak/love-platformer`. Open pull requests against `origin` unless a change is meant for upstream.
+
+## Known issues
+
+- ESLint reports errors in the existing code.
+- There are no automated tests.

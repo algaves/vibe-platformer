@@ -1,0 +1,49 @@
+# Changelog
+
+Notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The project has no tagged releases yet, so past entries are grouped by date.
+
+## [Unreleased]
+
+### Added
+
+- `CLAUDE.md`, `MEMORY.md`, `CONTRIBUTING.md` and this changelog.
+- Pull request and issue templates.
+- Shared Claude Code settings that keep session links out of commits and pull requests.
+- Project skills and subagent roles in `.claude/`.
+- `lint`, `format` and `typecheck` scripts, and `eslint-config-prettier`.
+- A Sonnet `advisor` agent that coordinates Haiku coding subagents, and the `ponytail`, `ponytail-review` and `ponytail-debt` skills.
+
+### Changed
+
+- Expanded the README.
+- Split the game code into `dynamic/`, `types/` and `utils/` modules, with horizontal inertia for the player.
+- Updated the dependencies, including TypeScript 6.0.2, TypeScriptToLua 1.37.5 and ESLint 10.
+- Migrated the ESLint configuration to `eslint.config.mjs`.
+- Ignore local Claude Code, editor and operating system files.
+
+## 2026-12-19
+
+### Changed
+
+- Updated the license, now in `LICENSE.md`.
+
+### Removed
+
+- The old `LICENSE` file.
+
+## 2025-07-25
+
+### Added
+
+- ESLint, Prettier and rimraf tooling, and TypeScript path aliases.
+
+### Changed
+
+- Updated packages, `.gitignore` and the README.
+- Formatted the source files.
+
+## 2022-01-26
+
+### Added
+
+- Initial version.
