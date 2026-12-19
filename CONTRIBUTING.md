@@ -7,10 +7,25 @@ These GitHub conventions apply to everyone, including AI assistants.
 ## Workflow
 
 1. Open an issue with one of the templates (optional for trivial fixes).
-2. Create a branch from `main` named `<type>/<short-description>`, for example `fix/wall-slide-gravity`.
+2. Create a branch from `main` named as described in [Branch names](#branch-names).
 3. Commit following the convention below.
 4. Run the checks.
 5. Open a pull request against `main` and fill in the template.
+
+## Branch names
+
+Branches are named `<category>/<short-description>`, lowercase with hyphens:
+
+| Category         | Use for                                   | Commit types                        |
+| ---------------- | ----------------------------------------- | ----------------------------------- |
+| `development/`   | New features and improvements             | `feat`, `perf`                      |
+| `fixing/`        | Bug fixes                                 | `fix`                               |
+| `refactoring/`   | Restructuring without behavior changes    | `refactor`, `style`                 |
+| `documentation/` | Documentation only                        | `docs`                              |
+| `maintenance/`   | Dependencies, tooling and configuration   | `build`, `ci`, `chore`, `test`      |
+| `release/`       | Preparing a version, such as `release/1.0.0` | `chore`, `docs`, `fix`           |
+
+For example: `fixing/wall-slide-gravity`. A branch with mixed commits takes the category of its main purpose.
 
 ## Commit messages
 

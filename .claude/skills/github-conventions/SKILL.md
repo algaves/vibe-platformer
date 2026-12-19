@@ -7,7 +7,7 @@ description: Use when creating a branch, commit, pull request or issue in this r
 
 `CONTRIBUTING.md` is the source of truth. Read it, then:
 
-1. **Branch:** `<type>/<short-description>`, created from `main`. Never commit directly to `main`.
+1. **Branch:** `<category>/<short-description>`, created from `main`. Categories: `development`, `fixing`, `refactoring`, `documentation`, `maintenance`, `release`. Never commit directly to `main`.
 2. **Commit:** Conventional Commits, in English, one logical change per commit.
 3. **Changelog:** add user-visible changes under `Unreleased` in `CHANGELOG.md`.
 4. **Pull request:** fill in `.github/PULL_REQUEST_TEMPLATE.md`; the title uses the commit format. Target `origin` (`algaves/vibe-platformer`), so pass `--repo algaves/vibe-platformer` to `gh`, because an `upstream` remote also exists.
