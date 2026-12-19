@@ -5,19 +5,12 @@ import { createColor } from '@utils/colors';
 import { demoLevel } from '@/dynamic/level';
 import { tileType } from '@/dynamic/tiles';
 import { Tile } from '@/dynamic/tile';
-import {
-    updateEntity,
-    readInputControl,
-    processEntityFromWorld,
-} from '@/dynamic/update';
+import { readInputControl, processEntityFromWorld } from '@/dynamic/update';
 import RGB from '@/types/color';
 import DynamicEntity from '@/dynamic/entities/DynamicEntity';
 
 /* World variables */
 const defaultColor: RGB = [1, 1 / 2, 0];
-const defaultSpeedGravity = 2000;
-const defaultMoveSpeed = 100;
-const defaultDeceleration: Vector2 = new Vector2(0.7);
 
 /* Player variables */
 let player: DynamicEntity;
@@ -27,9 +20,6 @@ let level: Tile[];
 let sizeWindows: [number, number];
 let worldCollisionSystem: CollisionSystem<Tile>;
 const backgroundColor: [number, number, number] = createColor(92, 164, 240);
-
-/**/
-let moving = new Vector2();
 
 love.load = () => {
     love.window.setVSync(1);
@@ -42,13 +32,8 @@ love.load = () => {
     player = new DynamicEntity(
         new Vector2(demoLevel.spawn.x, demoLevel.spawn.y),
         new Vector2(24, 48),
-        defaultSpeedGravity,
-        defaultMoveSpeed,
         defaultColor
     );
-
-    player.jumpGravity = defaultSpeedGravity;
-    player.moveSpeed = defaultMoveSpeed;
 
     const { width, height, tileSize, tiles } = demoLevel;
 
@@ -71,26 +56,10 @@ love.load = () => {
 };
 
 love.update = (dt: number) => {
-    const input = readInputControl();
-
-    moving = updateEntity(
-        dt,
-        defaultMoveSpeed,
-        moving.mul(defaultDeceleration),
-        input
-    );
-
-    if (moving.x >= 7) {
-        moving.x = 7;
-    } else if (moving.x <= -7) {
-        moving.x = -7;
-    }
-
     player = processEntityFromWorld(
         dt,
         player,
-        moving,
-        input,
+        readInputControl(),
         worldCollisionSystem,
         demoLevel,
         level
@@ -144,7 +113,7 @@ love.draw = () => {
     printLn('Score: ' + player.score);
 
     if (player.isJump) {
-        printLn('Move jump: ' + Math.floor(player.jumpGravity * -1));
+        printLn('Move jump: ' + Math.floor(-player.velocity.y));
         printLn('Player is jumping');
     } else {
         printLn('Player is in ground');
@@ -154,5 +123,7 @@ love.draw = () => {
         printLn('Player is sliping');
     }
 
-    printLn(`Moving: [${Math.ceil(moving.x)}, ${Math.ceil(moving.y)}]`);
+    printLn(
+        `Velocity: [${Math.floor(player.velocity.x)}, ${Math.floor(player.velocity.y)}]`
+    );
 };

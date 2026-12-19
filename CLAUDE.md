@@ -32,9 +32,11 @@ yarn bench                 # build, then time LinearCollision.move
 
 ## Architecture
 
-**`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks, tile creation, horizontal inertia (the `moving` vector, damped by 0.7 and clamped to ±7 per frame) and rendering. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD.
+**`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks, tile creation and rendering. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD.
 
-**`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`; `tiles.ts` is the registry of tile types; `level.ts` holds the level. `update.ts` reads the keyboard (`readInputControl`), applies horizontal input (`updateEntity`) and does gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). `controlEntity` is currently unused, as are the `running` and `scratch` input flags.
+**`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`; `tiles.ts` is the registry of tile types; `level.ts` holds the level. `update.ts` reads the keyboard (`readInputControl`) and does movement, gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). The `running` and `scratch` input flags are currently unused.
+
+Physics constants are at the top of `update.ts`, in pixels and seconds; `entity.velocity` persists between frames. Keep movement independent of the frame rate (`test/physics.lua` checks it): `dt` is capped at 1/30 s, and the maximum fall speed keeps one step shorter than a tile.
 
 A `Level` has its size, tile size, spawn point and a flat, row-major array of tile ids; falling below it respawns the player. `tileType(id)` gives colour, collision response and effect (`collectible`, `wallSlide`); `0` is empty and unknown ids are solid.
 

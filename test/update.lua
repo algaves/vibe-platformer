@@ -16,7 +16,7 @@ local Vector2 = collision.Vector2
 local idle = { id = 0, direction = 0, jumping = false, running = false, scratch = false }
 
 local function player(x, y)
-    return new(Entity, new(Vector2, x, y), new(Vector2, 24, 48), 2000, 100, { 1, 1, 1 })
+    return new(Entity, new(Vector2, x, y), new(Vector2, 24, 48), { 1, 1, 1 })
 end
 
 local function level(width, height)
@@ -24,13 +24,13 @@ local function level(width, height)
 end
 
 local function step(entity, system, map, tiles)
-    return update.processEntityFromWorld(1 / 60, entity, new(Vector2, 0, 0), idle, system, map, tiles)
+    return update.processEntityFromWorld(1 / 60, entity, idle, system, map, tiles)
 end
 
 test('falling below the level returns the player to its spawn point', function()
     local map = level(40, 2)
     local entity = player(500, 61)
-    entity.jumpGravity = 900
+    entity.velocity.y = 900
     entity = step(entity, new(collision.LinearCollision), map, {})
     equal(entity.x, 45, 'x')
     assert(entity.y < 1, 'y should be back at the top')

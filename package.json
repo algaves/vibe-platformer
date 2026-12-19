@@ -5,7 +5,7 @@
     "watch": "yarn clean && tstl --watch",
     "build": "yarn clean && tstl",
     "love": "love dist",
-    "test": "yarn build && luajit test/collision.lua && luajit test/update.lua",
+    "test": "yarn build && luajit test/collision.lua && luajit test/update.lua && luajit test/physics.lua",
     "bench": "yarn build && luajit test/benchmark.lua",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",

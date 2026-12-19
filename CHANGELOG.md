@@ -17,6 +17,7 @@ Notable changes to this project are documented here. The format is based on [Kee
 ### Changed
 
 - Expanded the README.
+- Movement, jumping and wall sliding no longer depend on the frame rate, the fall speed is capped, and the HUD shows the velocity in pixels per second.
 - Tile types and the level are defined in `dynamic/tiles.ts` and `dynamic/level.ts`; falling below the level now respawns the player at the spawn point.
 - Split the game code into `dynamic/`, `types/` and `utils/` modules, with horizontal inertia for the player.
 - Updated the dependencies, including TypeScript 6.0.2, TypeScriptToLua 1.37.5 and ESLint 10.
