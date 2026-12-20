@@ -60,7 +60,7 @@ Open `src/levels/demo.json` in [Tiled](https://www.mapeditor.org), save it as JS
 
 ## Normal maps
 
-The `*-normal.png` files in `assets/` are generated from the spritesheets by `python3 scripts/normal_maps.py` (needs [Pillow](https://python-pillow.org)). Run it again if a spritesheet changes.
+The lab tileset, its normal map and the backgrounds are drawn by `python3 scripts/lab_art.py` (needs [Pillow](https://python-pillow.org) and [NumPy](https://numpy.org)). The character normal map comes from `python3 scripts/normal_maps.py`. Run them again after changing the art.
 
 ## Scripts
 
@@ -103,4 +103,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or a pull reques
 
 [MIT](LICENSE.md)
 
-The graphics in `assets/` are from the [New Platformer Pack](https://kenney.nl/assets/new-platformer-pack) 1.1 by [Kenney](https://kenney.nl), released under [CC0](assets/License.txt).
+The tileset and backgrounds (`*-lab*`) are made for this project and share its license. The character graphics are from the [New Platformer Pack](https://kenney.nl/assets/new-platformer-pack) 1.1 by [Kenney](https://kenney.nl), released under [CC0](assets/License.txt).

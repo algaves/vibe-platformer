@@ -92,12 +92,14 @@ function startLevel(index: number) {
 love.load = () => {
     love.window.setVSync(1);
 
-    tileSheet = loadSpriteSheet('assets/spritesheet-tiles-default');
-    backgroundSheet = loadSpriteSheet('assets/spritesheet-backgrounds-default');
+    tileSheet = loadSpriteSheet('assets/spritesheet-tiles-lab');
+    backgroundSheet = loadSpriteSheet('assets/spritesheet-backgrounds-lab');
     playerSprite = new PlayerSprite(
         loadSpriteSheet('assets/spritesheet-characters-default')
     );
-    tileNormals = love.graphics.newImage('assets/spritesheet-tiles-normal.png');
+    tileNormals = love.graphics.newImage(
+        'assets/spritesheet-tiles-lab-normal.png'
+    );
     characterNormals = love.graphics.newImage(
         'assets/spritesheet-characters-normal.png'
     );

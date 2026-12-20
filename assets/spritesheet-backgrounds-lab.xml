@@ -1,0 +1,4 @@
+<TextureAtlas imagePath="spritesheet-backgrounds-lab.png">
+	<SubTexture name="background_lab_upper" x="0" y="0" width="256" height="256"/>
+	<SubTexture name="background_lab" x="257" y="0" width="256" height="256"/>
+</TextureAtlas>

@@ -14,7 +14,8 @@ Decisions and context that the code and git history do not explain. Add an entry
 - **2026-12-19:** Branches are named by category (`development/`, `fixing/`, `refactoring/`, `documentation/`, `maintenance/`, `release/`); commits keep the Conventional Commits types.
 - **2026-12-19:** Pull request descriptions carry no "Generated with Claude Code" footer (`attribution.pr` is empty). Commits keep the `Co-Authored-By` trailer.
 - **2026-12-19:** The game uses `GridCollision`. In `yarn bench` it stays near 130 µs per move from 1024 to 4096 tiles, against 240–300 for the quadtree and 1700–8300 for the linear system. Use the quadtree only for items of very uneven sizes.
-- **2026-12-19:** Art is the Kenney New Platformer Pack (CC0). Levels are Tiled maps exported as JSON and imported at build time, so no JSON decoder is needed.
+- **2026-12-20:** The Kenney pack is being replaced: tiles and backgrounds are our own lab art from `scripts/lab_art.py` (clean white and grey panels; a general mood reference only, no logos or recognizable elements from other games). The character will use OpenGameArt "Platformer Animations".
+- **2026-12-19:** Art was the Kenney New Platformer Pack (CC0). Levels are Tiled maps exported as JSON and imported at build time, so no JSON decoder is needed.
 - **2026-12-19:** The world keeps 30px tiles and a 24×48 player; art is scaled when drawn, so physics does not depend on the art size.
 
 ## Context

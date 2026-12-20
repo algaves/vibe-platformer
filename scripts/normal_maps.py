@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ElementTree
 
 from PIL import Image, ImageChops, ImageFilter
 
-SHEETS = ('tiles', 'characters')
+SHEETS = ('characters',)
 OUTLINE = 80
 BLUR = 3
 STRENGTH = 6.0
