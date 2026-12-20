@@ -103,4 +103,4 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or a pull reques
 
 [MIT](LICENSE.md)
 
-The graphics in `assets/` are from the [New Platformer Pack](https://kenney.nl/assets/new-platformer-pack) 1.1 by [Kenney](https://kenney.nl), released under [CC0](assets/License.txt).
+The graphics in `assets/` are from the [New Platformer Pack](https://kenney.nl/assets/new-platformer-pack) 1.1 by [Kenney](https://kenney.nl), released under [CC0](assets/License.txt). The sword is from Kenney's [Platformer Art Requests](https://kenney.nl/assets/platformer-art-requests) ([CC0](assets/License-sword.txt)), with an outline added.
