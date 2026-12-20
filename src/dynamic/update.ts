@@ -19,6 +19,8 @@ interface Input {
 
 /* Speeds are in pixels per second, accelerations in pixels per second squared. */
 const RUN_SPEED = 1000 / 3;
+/** While the run key is held. */
+const SPRINT_SPEED = 480;
 /** Share of the gap to the target speed that remains after 1/60 s. */
 const RUN_DAMPING = 0.7;
 const GRAVITY = 2000;
@@ -106,6 +108,7 @@ export function respawn(entity: DynamicEntity, level: Level) {
     entity.surface = undefined;
     entity.riding = undefined;
     entity.bounced = undefined;
+    entity.broken = undefined;
     entity.wallTime = 0;
     entity.kickTime = 0;
     entity.isJump = false;
@@ -143,7 +146,9 @@ export function processEntityFromWorld(
     if (entity.kickTime == 0) {
         velocity.x = approach(
             velocity.x,
-            input.direction * RUN_SPEED * (entity.inWater ? WATER_RUN : 1),
+            input.direction *
+                (input.running ? SPRINT_SPEED : RUN_SPEED) *
+                (entity.inWater ? WATER_RUN : 1),
             entity.surface?.damping || RUN_DAMPING,
             dt
         );
@@ -231,6 +236,7 @@ export function processEntityFromWorld(
     entity.surface = undefined;
     entity.riding = undefined;
     entity.bounced = undefined;
+    entity.broken = undefined;
     let wall = 0;
     let dead = false;
 
@@ -239,13 +245,22 @@ export function processEntityFromWorld(
         const type = tileType(item.id);
         const side = collision.collisionItem;
 
-        if (type.collectible) {
+        const broken = type.breakable && side == DirectionRect.top;
+
+        if (type.collectible || broken) {
             const index = tiles.indexOf(item);
 
             if (index > -1) {
                 tiles.splice(index, 1);
                 worldCollisionSystem.remove(item);
-                entity.score++;
+
+                if (broken) {
+                    entity.broken = item;
+                    entity.isJump = false;
+                    velocity.y = 0;
+                } else {
+                    entity.score++;
+                }
             }
         } else if (type.zone == 'water') {
             entity.inWater = true;

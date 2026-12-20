@@ -7,10 +7,15 @@ const CHARACTER = 'character_green_';
 const ART_HEIGHT = 97;
 /** Slower than this, the player looks still. */
 const WALK_SPEED = 20;
+/** Faster than this, more than walking can reach, the player runs. */
+const RUN_SPEED = 370;
+/** How far the running character leans forward, in radians. */
+const RUN_LEAN = 0.15;
 
 const clips: Record<string, Clip<string>> = {
     idle: clip(['idle'], 1),
     walk: clip(['walk_a', 'walk_b'], 0.12),
+    run: clip(['walk_a', 'walk_b'], 0.07),
     jump: clip(['jump'], 1),
     climb: clip(['climb_a', 'climb_b'], 0.15),
     duck: clip(['duck'], 1),
@@ -35,7 +40,13 @@ export function playerClip(entity: DynamicEntity): string {
         return 'duck';
     }
 
-    return Math.abs(entity.velocity.x) > WALK_SPEED ? 'walk' : 'idle';
+    const speed = Math.abs(entity.velocity.x);
+
+    if (speed > RUN_SPEED) {
+        return 'run';
+    }
+
+    return speed > WALK_SPEED ? 'walk' : 'idle';
 }
 
 export class PlayerSprite {
@@ -64,7 +75,7 @@ export class PlayerSprite {
             this.sheet.quad(name),
             entity.x + entity.width / 2,
             entity.bottom,
-            0,
+            playerClip(entity) == 'run' ? entity.facing * RUN_LEAN : 0,
             entity.facing * scale,
             scale,
             (frame.width - 1) / 2,
