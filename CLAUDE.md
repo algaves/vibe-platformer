@@ -8,13 +8,14 @@ A demo platformer for [LÖVE](https://love2d.org), written in TypeScript and tra
 
 ```sh
 yarn install
-yarn build                 # delete dist/ and transpile src/ to Lua
+yarn build                 # delete dist/, transpile src/ to Lua and copy assets/
 yarn watch                 # same, then rebuild on change
+yarn assets                # copy assets/ into dist/ (build and watch already do)
 yarn love                  # run dist/ (needs the `love` binary on PATH; does not build first)
 yarn typecheck     # type check only
 yarn format:check  # `yarn format` to fix
 yarn lint
-yarn test                  # build, then run test/collision.lua with luajit
+yarn test                  # build, then run the test/*.lua files with luajit
 yarn bench                 # build, then time LinearCollision.move
 ```
 
@@ -28,17 +29,20 @@ yarn bench                 # build, then time LinearCollision.move
 
 - `noImplicitSelf` is on in `tsconfig.json`, so plain functions take no Lua `self` argument. The returned closures in `utils/utilities.ts` also carry `/** @noSelf **/`.
 - The `@/*` and `@utils/*` path aliases are resolved by TSTL into ordinary Lua `require`s.
+- A `.json` file under `src/` can be imported (`import * as map from '@/levels/demo.json'`) and becomes a Lua table.
 - `src/conf.ts` becomes `conf.lua`, which LÖVE reads before `main.lua` to configure the window.
 
 ## Architecture
 
-**`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks, tile creation and rendering. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD.
+**`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks and tile creation. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD.
 
-**`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`; `tiles.ts` is the registry of tile types; `level.ts` holds the level; `platforms.ts` moves platforms, before the player each frame. `update.ts` reads the keyboard (`readInputControl`) and does movement, gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). `scratch` is the down key; the `running` input flag is unused.
+**`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`; `tiles.ts` is the registry of tile types; `level.ts` builds the level from its map; `scene.ts` draws the background and tiles; `player.ts` chooses and draws the player animation; `platforms.ts` moves platforms, before the player each frame. `update.ts` reads the keyboard (`readInputControl`) and does movement, gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). `scratch` is the down key; the `running` input flag is unused.
 
 Physics constants are at the top of `update.ts`, in pixels and seconds; `entity.velocity` persists between frames. Keep movement independent of the frame rate (`test/physics.lua` checks it): `dt` is capped at 1/30 s, and the maximum fall speed keeps one step shorter than a tile.
 
-A `Level` has its size, tile size, spawn point, moving platforms and a flat, row-major array of tile ids (the demo draws it as character rows); falling below it respawns the player. `tileType(id)` gives colour, collision response and effect (`collectible`, `wallSlide`); `0` is empty and unknown ids are solid.
+A `Level` has its size, tile size, spawn point, moving platforms and a flat, row-major array of tile ids; falling below it respawns the player. `loadLevel` reads them from a Tiled map: the `type` property of the tiles in the `game` layer, and the `spawn` and `platform` objects. Art is 64px and the world 30px per tile. `tileType(id)` gives colour, collision response and effect (`collectible`, `wallSlide`); `0` is empty and unknown ids are solid.
+
+**`src/tilemap/`** (Tiled maps) and **`src/graphics/`** (spritesheets, animator) are generic: they know nothing about the game, and their parsing and timing run without LÖVE.
 
 **`src/collision.ts`** is a small AABB library modelled on Lua's `bump.lua`, and also defines `Vector2` and `Rect`, which the rest of the code builds on.
 

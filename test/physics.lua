@@ -190,14 +190,18 @@ test('trampolines launch to the same height at any frame rate', function()
     for _, fps in ipairs({ 30, 60, 144 }) do
         local entity, system = row(6)
         entity.y = 150
-        local landed, highest = false, math.huge
+        local landed, highest, launches = false, math.huge, 0
         run(entity, system, fps, 1.2, 0, false, function(e)
             landed = landed or e.velocity.y < -800
+            if e.bounced then
+                launches = launches + 1
+            end
             if landed then
                 highest = math.min(highest, e.y)
             end
         end)
         near(252 - highest, 180, 8, 'bounce height at ' .. fps)
+        assert(launches >= 1 and launches < 4, 'trampoline reported at ' .. fps)
     end
 end)
 
@@ -402,6 +406,29 @@ test('the demo level uses every tile type and spawns in open space', function()
         assert(used[id], 'tile ' .. id .. ' is missing')
     end
     assert(#demo.platforms > 0, 'no moving platforms')
+end)
+
+test('the player clip follows what the player does at any frame rate', function()
+    local playerClip = require('dynamic.player').playerClip
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local entity, system = scene(FLOOR - 48)
+        entity.x = 600
+        run(entity, system, fps, 0.3, 0, false)
+        run(entity, system, fps, 0.3, 0, false, function(e)
+            harness.equal(playerClip(e), 'idle', 'standing at ' .. fps)
+        end)
+        run(entity, system, fps, 0.3, -1, false)
+        run(entity, system, fps, 0.3, -1, false, function(e)
+            harness.equal(playerClip(e), 'walk', 'running at ' .. fps)
+        end)
+        harness.equal(entity.facing, -1, 'facing left')
+        run(entity, system, fps, 0.5, 0, false)
+        harness.equal(entity.facing, -1, 'still facing left when stopped')
+        run(entity, system, fps, 0.1, 0, true)
+        harness.equal(playerClip(entity), 'jump', 'jumping at ' .. fps)
+        update.respawn(entity, map)
+        harness.equal(playerClip(entity), 'hit', 'respawned')
+    end
 end)
 
 harness.done()

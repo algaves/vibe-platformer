@@ -11,7 +11,8 @@ A small 2D platformer demo for [LÖVE](https://love2d.org), written in TypeScrip
 
 - Frame-rate independent running and jumping, wall slides and wall jumps
 - One-way platforms, trampolines, spikes, ice, conveyors, water, ladders and moving platforms
-- Collectible tiles that increase the score
+- Collectible coins that increase the score
+- Maps made in [Tiled](https://www.mapeditor.org), spritesheets and animations
 - A camera that follows the player
 - A small AABB collision library inspired by [bump.lua](https://github.com/kikito/bump.lua)
 
@@ -43,7 +44,11 @@ yarn love
 | Climb      | `Up` / `W`, `Down` / `S` on ladders |
 | Swim up    | Hold jump in water                  |
 
-On the green walls, hold towards the wall to slide and press jump again to kick off.
+On the brick walls, hold towards the wall to slide and press jump again to kick off.
+
+## Editing the level
+
+Open `src/levels/demo.json` in [Tiled](https://www.mapeditor.org), save it as JSON and run `yarn build`. The `game` layer collides and `scenery` is only drawn; `.claude/skills/edit-level/SKILL.md` lists the tile types and objects.
 
 ## Scripts
 
@@ -52,6 +57,7 @@ On the green walls, hold towards the wall to slide and press jump again to kick 
 | `yarn build`     | Clean `dist/` and transpile `src/`                  |
 | `yarn watch`     | Same, then rebuild on every change                  |
 | `yarn love`      | Run the last build                                  |
+| `yarn assets`    | Copy `assets/` into `dist/`                         |
 | `yarn clean`     | Remove `dist/`                                      |
 | `yarn test`      | Build and run the headless tests                    |
 | `yarn bench`     | Build and time collision resolution                 |
@@ -66,10 +72,14 @@ src/
   main.ts        LÖVE callbacks, level and rendering
   collision.ts   Vector2, Rect and collision resolution
   broadphase/    Grid and quadtree collision systems
+  graphics/      Spritesheets and animator
+  tilemap/       Tiled maps: loading and drawing helpers
+  levels/        Maps exported from Tiled
   conf.ts        LÖVE window configuration
-  dynamic/       Player, level, tile types, input and per-frame update
+  dynamic/       Player, level, tile types, input, update and drawing
   types/         Shared tuple types
   utils/         Helpers and shared interfaces
+assets/          Spritesheets, copied into dist/ by the build
 test/            Headless Lua tests and benchmark
 ```
 
@@ -80,3 +90,5 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or a pull reques
 ## License
 
 [MIT](LICENSE.md)
+
+The graphics in `assets/` are from the [New Platformer Pack](https://kenney.nl/assets/new-platformer-pack) 1.1 by [Kenney](https://kenney.nl), released under [CC0](assets/License.txt).

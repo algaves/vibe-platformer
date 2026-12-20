@@ -3,7 +3,10 @@ import { CollisionSystem, Vector2 } from '@/collision';
 import { GridCollision } from '@/broadphase/grid';
 import { rangeAxis2D } from '@utils/generator';
 import { createColor } from '@utils/colors';
-import { demoLevel } from '@/dynamic/level';
+import { demoLevel, demoMap } from '@/dynamic/level';
+import { PlayerSprite } from '@/dynamic/player';
+import { Scene } from '@/dynamic/scene';
+import { loadSpriteSheet } from '@/graphics/spritesheet';
 import { tileType } from '@/dynamic/tiles';
 import { MovingPlatform, movePlatforms } from '@/dynamic/platforms';
 import { Tile } from '@/dynamic/tile';
@@ -16,6 +19,7 @@ const defaultColor: RGB = [1, 1 / 2, 0];
 
 /* Player variables */
 let player: DynamicEntity;
+let playerSprite: PlayerSprite;
 
 /* Game variables */
 let level: Tile[];
@@ -25,7 +29,8 @@ const coins = demoLevel.tiles.filter(
 ).length;
 let sizeWindows: [number, number];
 let worldCollisionSystem: CollisionSystem<Tile>;
-const backgroundColor: [number, number, number] = createColor(92, 164, 240);
+let scene: Scene;
+const backgroundColor: [number, number, number] = createColor(195, 227, 255);
 
 love.load = () => {
     love.window.setVSync(1);
@@ -47,14 +52,15 @@ love.load = () => {
         const id = tiles[i];
 
         if (id > 0) {
-            level.push(
-                new Tile(
-                    new Vector2(v[0] * tileSize, v[1] * tileSize),
-                    new Vector2(tileSize, tileSize),
-                    id,
-                    tileType(id).color
-                )
+            const tile = new Tile(
+                new Vector2(v[0] * tileSize, v[1] * tileSize),
+                new Vector2(tileSize, tileSize),
+                id,
+                tileType(id).color
             );
+
+            tile.gid = demoLevel.art?.[i];
+            level.push(tile);
         }
     });
 
@@ -62,6 +68,16 @@ love.load = () => {
     platforms.forEach((platform) => level.push(platform));
 
     level.forEach((item) => worldCollisionSystem.add(item));
+
+    scene = new Scene(
+        demoMap,
+        loadSpriteSheet('assets/spritesheet-tiles-default'),
+        loadSpriteSheet('assets/spritesheet-backgrounds-default'),
+        tileSize
+    );
+    playerSprite = new PlayerSprite(
+        loadSpriteSheet('assets/spritesheet-characters-default')
+    );
 };
 
 love.update = (dt: number) => {
@@ -75,6 +91,13 @@ love.update = (dt: number) => {
         demoLevel,
         level
     );
+
+    if (player.bounced) {
+        scene.bounce(player.bounced as Tile);
+    }
+
+    scene.update(dt);
+    playerSprite.update(dt, player);
 };
 
 love.draw = () => {
@@ -85,39 +108,20 @@ love.draw = () => {
 
     love.graphics.setBackgroundColor(backgroundColor);
 
-    love.graphics.translate(
-        -(player.width / 2 + player.x) + screenSize.x / 2,
-        -(player.height / 2 + player.y) + screenSize.y / 2
-    );
+    // Whole pixels, so that no seams show between tiles.
+    const cameraX = Math.floor(screenSize.x / 2 - player.width / 2 - player.x);
+    const cameraY = Math.floor(screenSize.y / 2 - player.height / 2 - player.y);
 
-    level.forEach((item) => {
-        love.graphics.setColor(...item.color);
-        love.graphics.rectangle(
-            'fill',
-            item.x,
-            item.y,
-            item.width,
-            item.height
-        );
-    });
+    scene.drawBackground(cameraX, screenSize.x, screenSize.y);
+    love.graphics.translate(cameraX, cameraY);
 
-    const [r, g, b] = player.color;
+    scene.draw(level);
 
-    love.graphics.setColor(r, g, b);
-    love.graphics.rectangle(
-        'fill',
-        player.x,
-        player.y,
-        player.width,
-        player.height
-    );
+    playerSprite.draw(player);
 
-    love.graphics.translate(
-        player.width / 2 + player.x - screenSize.x / 2,
-        player.height / 2 + player.y - screenSize.y / 2
-    );
+    love.graphics.translate(-cameraX, -cameraY);
 
-    love.graphics.setColor(1, 1, 0);
+    love.graphics.setColor(0.15, 0.15, 0.25);
 
     printLn('FPS: ' + love.timer.getFPS());
     printLn(`Position: [${Math.floor(player.x)}, ${Math.floor(player.y)}]`);

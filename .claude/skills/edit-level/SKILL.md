@@ -5,7 +5,14 @@ description: Use when changing the level layout or adding a new tile type.
 
 # Edit the level
 
-The level is `demoLevel` in `src/dynamic/level.ts`: `rows` draws it with one character per tile (all rows the same length), and `legend` maps each character to its id by position (`.#=oW-T^I><~H` is ids 0 to 12). `spawn` and `platforms` are in pixels, with 30px tiles. Keep the spawn point in open space; falling below the level respawns the player.
+The level is `src/levels/demo.json`, a [Tiled](https://www.mapeditor.org) map exported as JSON and loaded by `src/dynamic/level.ts`. Edit it in Tiled, save as JSON and rebuild.
+
+- The `scenery` tile layer is drawn behind it and never collides. Tile animations made in Tiled play in the game. The `background` map property names a frame of the backgrounds sheet.
+- The `game` tile layer collides. The `type` custom property (int) of a tileset tile is one of the ids below; a tile without it is solid.
+- Flipping a right conveyor horizontally (`X`) makes it push left.
+- The object layer has a `spawn` point (top left corner of the player) and `platform` rectangles with `speed` (world pixels per second), `toX` and `toY` (map pixels).
+- The map uses 64px tiles; the world uses 30px, and `level.ts` converts.
+- Keep one embedded tileset and uncompressed (CSV) layers. Keep the spawn point in open space; falling below the level respawns the player.
 
 | Id       | Behavior                                                |
 | -------- | ------------------------------------------------------- |
@@ -23,7 +30,7 @@ The level is `demoLevel` in `src/dynamic/level.ts`: `rows` draws it with one cha
 
 To add a tile type:
 
-1. Add its character to `legend` and an entry to `tileTypes` in `src/dynamic/tiles.ts` with its color and collision response (unknown ids behave as solid).
+1. Add an entry to `tileTypes` in `src/dynamic/tiles.ts` with its color and collision response (unknown ids behave as solid), and set that id as the `type` property of its tile in the tileset.
 2. For a new effect, add a flag to `TileType` and handle it in the `collisions.forEach` loop of `processEntityFromWorld` (`src/dynamic/update.ts`).
 3. Update this table.
 

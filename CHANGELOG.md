@@ -14,6 +14,13 @@ Notable changes to this project are documented here. The format is based on [Kee
 - Water and ladders. On a ladder, `up` climbs and only `Space` jumps.
 - Moving platforms that carry and push the player.
 - A larger demo level that uses every tile type; the HUD counts coins.
+- Graphics from the Kenney New Platformer Pack (CC0), copied into `dist/` by the build.
+- Levels are Tiled maps exported as JSON (`src/levels/`).
+- Tiles, coins and moving platforms are drawn with the pack art.
+- Animated coins, water and springs.
+- The player is an animated character.
+- A redesigned demo level with terrain edges, scenery and a background.
+- A `code-style` skill describing how the code is written and organized.
 - Headless tests (`yarn test`) and a benchmark (`yarn bench`) for the collision library.
 - `CLAUDE.md`, `MEMORY.md`, `CONTRIBUTING.md` and this changelog.
 - Pull request and issue templates.

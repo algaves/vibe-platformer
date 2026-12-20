@@ -40,6 +40,7 @@ const WALL_KICK_SPEED = 300;
 const WALL_KICK_TIME = 0.12;
 /** How long after leaving a wall a jump still counts. */
 const WALL_GRACE_TIME = 0.1;
+const HURT_TIME = 0.4;
 /** Longer frames are slowed down instead of simulated in one big step. */
 export const MAX_DT = 1 / 30;
 
@@ -91,12 +92,15 @@ export function respawn(entity: DynamicEntity, level: Level) {
     entity.velocity.assign(new Vector2());
     entity.surface = undefined;
     entity.riding = undefined;
+    entity.bounced = undefined;
     entity.wallTime = 0;
     entity.kickTime = 0;
     entity.isJump = false;
     entity.inWater = false;
     entity.onLadder = false;
     entity.isClimbing = false;
+    entity.isDucking = false;
+    entity.hurtTime = HURT_TIME;
 }
 
 export function processEntityFromWorld(
@@ -109,6 +113,8 @@ export function processEntityFromWorld(
 ) {
     const dt = Math.min(frameTime, MAX_DT);
     const velocity = entity.velocity;
+
+    entity.hurtTime = Math.max(0, entity.hurtTime - dt);
 
     if (entity.y > level.height * level.tileSize) {
         respawn(entity, level);
@@ -182,6 +188,11 @@ export function processEntityFromWorld(
         );
     }
 
+    // Before colliding, which stops a player pushing against a wall.
+    if (velocity.x != 0) {
+        entity.facing = velocity.x > 0 ? 1 : -1;
+    }
+
     // Averaging both speeds keeps the jump height independent of `dt`.
     const move = new Vector2(
         (velocity.x + (entity.surface?.push || 0)) * dt,
@@ -206,6 +217,7 @@ export function processEntityFromWorld(
     entity.onLadder = false;
     entity.surface = undefined;
     entity.riding = undefined;
+    entity.bounced = undefined;
     let wall = 0;
     let dead = false;
 
@@ -234,6 +246,7 @@ export function processEntityFromWorld(
         } else if (side == DirectionRect.bottom && type.trampoline) {
             entity.isJump = false;
             velocity.y = -BOUNCE_SPEED;
+            entity.bounced = item;
         } else if (side == DirectionRect.bottom) {
             entity.isGround = true;
             entity.surface = type;
@@ -263,6 +276,7 @@ export function processEntityFromWorld(
     }
 
     entity.position = movePlayer;
+    entity.isDucking = input.scratch && entity.isGround;
 
     if (dead) {
         respawn(entity, level);

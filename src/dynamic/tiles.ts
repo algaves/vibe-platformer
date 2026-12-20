@@ -8,6 +8,8 @@ export interface TileType {
      * `oneWay` blocks only from above, `touch` stops at contact.
      */
     readonly response: 'slide' | 'cross' | 'oneWay' | 'touch';
+    /** Id used instead when the map tile is flipped horizontally. */
+    readonly mirrored?: number;
     /** Removed on contact and added to the score. */
     readonly collectible?: boolean;
     /** Launches the player upwards when landed on. */
@@ -46,7 +48,12 @@ const tileTypes: Record<number, TileType> = {
     },
     7: { color: createColor(220, 60, 60), response: 'touch', hazard: true },
     8: { color: createColor(225, 245, 255), response: 'slide', damping: 0.98 },
-    9: { color: createColor(120, 120, 130), response: 'slide', push: 120 },
+    9: {
+        color: createColor(120, 120, 130),
+        response: 'slide',
+        push: 120,
+        mirrored: 10,
+    },
     10: { color: createColor(80, 80, 90), response: 'slide', push: -120 },
     11: { color: createColor(40, 90, 200), response: 'cross', zone: 'water' },
     12: { color: createColor(150, 100, 50), response: 'cross', zone: 'ladder' },
