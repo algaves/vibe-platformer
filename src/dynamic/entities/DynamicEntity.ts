@@ -4,6 +4,11 @@ import RGB from '@/types/color';
 
 class DynamicEntity extends Rect {
     public color: RGB;
+    /** Where the player looks: -1 left, 1 right. */
+    public facing: number;
+    public isDucking: boolean;
+    /** Seconds left of showing the hit after a respawn. */
+    public hurtTime: number;
     /** In pixels per second; positive `y` is down. */
     public velocity: Vector2;
     public isJump: boolean;
@@ -33,6 +38,9 @@ class DynamicEntity extends Rect {
         super(position, size);
 
         this.color = color;
+        this.facing = 1;
+        this.isDucking = false;
+        this.hurtTime = 0;
         this.velocity = new Vector2();
         this.isJump = false;
         this.isGround = false;

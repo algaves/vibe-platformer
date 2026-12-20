@@ -4,6 +4,7 @@ import { GridCollision } from '@/broadphase/grid';
 import { rangeAxis2D } from '@utils/generator';
 import { createColor } from '@utils/colors';
 import { demoLevel, demoMap } from '@/dynamic/level';
+import { PlayerSprite } from '@/dynamic/player';
 import { Scene } from '@/dynamic/scene';
 import { loadSpriteSheet } from '@/graphics/spritesheet';
 import { tileType } from '@/dynamic/tiles';
@@ -18,6 +19,7 @@ const defaultColor: RGB = [1, 1 / 2, 0];
 
 /* Player variables */
 let player: DynamicEntity;
+let playerSprite: PlayerSprite;
 
 /* Game variables */
 let level: Tile[];
@@ -72,6 +74,9 @@ love.load = () => {
         loadSpriteSheet('assets/spritesheet-tiles-default'),
         tileSize
     );
+    playerSprite = new PlayerSprite(
+        loadSpriteSheet('assets/spritesheet-characters-default')
+    );
 };
 
 love.update = (dt: number) => {
@@ -91,6 +96,7 @@ love.update = (dt: number) => {
     }
 
     scene.update(dt);
+    playerSprite.update(dt, player);
 };
 
 love.draw = () => {
@@ -109,16 +115,7 @@ love.draw = () => {
 
     scene.draw(level);
 
-    const [r, g, b] = player.color;
-
-    love.graphics.setColor(r, g, b);
-    love.graphics.rectangle(
-        'fill',
-        player.x,
-        player.y,
-        player.width,
-        player.height
-    );
+    playerSprite.draw(player);
 
     love.graphics.translate(-cameraX, -cameraY);
 

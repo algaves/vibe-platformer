@@ -40,6 +40,7 @@ const WALL_KICK_SPEED = 300;
 const WALL_KICK_TIME = 0.12;
 /** How long after leaving a wall a jump still counts. */
 const WALL_GRACE_TIME = 0.1;
+const HURT_TIME = 0.4;
 /** Longer frames are slowed down instead of simulated in one big step. */
 export const MAX_DT = 1 / 30;
 
@@ -98,6 +99,8 @@ export function respawn(entity: DynamicEntity, level: Level) {
     entity.inWater = false;
     entity.onLadder = false;
     entity.isClimbing = false;
+    entity.isDucking = false;
+    entity.hurtTime = HURT_TIME;
 }
 
 export function processEntityFromWorld(
@@ -110,6 +113,8 @@ export function processEntityFromWorld(
 ) {
     const dt = Math.min(frameTime, MAX_DT);
     const velocity = entity.velocity;
+
+    entity.hurtTime = Math.max(0, entity.hurtTime - dt);
 
     if (entity.y > level.height * level.tileSize) {
         respawn(entity, level);
@@ -181,6 +186,11 @@ export function processEntityFromWorld(
             velocity.y + GRAVITY * dt,
             entity.isSlipping ? WALL_SLIDE_SPEED : MAX_FALL_SPEED
         );
+    }
+
+    // Before colliding, which stops a player pushing against a wall.
+    if (velocity.x != 0) {
+        entity.facing = velocity.x > 0 ? 1 : -1;
     }
 
     // Averaging both speeds keeps the jump height independent of `dt`.
@@ -266,6 +276,7 @@ export function processEntityFromWorld(
     }
 
     entity.position = movePlayer;
+    entity.isDucking = input.scratch && entity.isGround;
 
     if (dead) {
         respawn(entity, level);
