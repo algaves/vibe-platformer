@@ -12,6 +12,7 @@ The level is `src/levels/demo.json`, a [Tiled](https://www.mapeditor.org) map ex
 - Flipping a right conveyor horizontally (`X`) makes it push left.
 - The object layer has a `spawn` point (top left corner of the player) and `platform` rectangles with `speed` (world pixels per second), `toX` and `toY` (map pixels).
 - The map uses 64px tiles; the world uses 30px, and `level.ts` converts.
+- `src/levels/night.json` is the dark level: the `ambient` map property (colour) makes it dark, and `light` point objects take `color` and `radius` (world pixels). At most 8 lights act at once, the player lamp included.
 - Keep one embedded tileset and uncompressed (CSV) layers. Keep the spawn point in open space; falling below the level respawns the player.
 
 | Id       | Behavior                                                |

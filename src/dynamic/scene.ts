@@ -7,6 +7,7 @@ import { Animator, Clip } from '@/graphics/animator';
 import { newQuad, SpriteSheet } from '@/graphics/spritesheet';
 import { cellTransform, tileFrame } from '@/tilemap/render';
 import { decodeGid, property, Tilemap } from '@/tilemap/tiled';
+import RGB from '@/types/color';
 
 /** How much slower than the map the background scrolls. */
 const PARALLAX = 0.3;
@@ -171,14 +172,14 @@ export class Scene {
      * Fills the screen behind the map: clouds over the landscape named by the
      * `background` property of the map. Draw it before moving the camera.
      */
-    drawBackground(cameraX: number, width: number, height: number) {
+    drawBackground(cameraX: number, width: number, height: number, tint: RGB) {
         const landscape = property(this.tilemap.map, 'background') as string;
         const offset = (cameraX * PARALLAX) % BACKGROUND_SIZE;
         const start =
             ((offset + BACKGROUND_SIZE) % BACKGROUND_SIZE) - BACKGROUND_SIZE;
         const horizon = height - BACKGROUND_SIZE;
 
-        love.graphics.setColor(1, 1, 1);
+        love.graphics.setColor(...tint);
 
         for (let x = start; x < width; x += BACKGROUND_SIZE) {
             this.backgrounds.draw(

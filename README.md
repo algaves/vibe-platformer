@@ -13,6 +13,7 @@ A small 2D platformer demo for [LÖVE](https://love2d.org), written in TypeScrip
 - One-way platforms, trampolines, spikes, ice, conveyors, water, ladders and moving platforms
 - Collectible coins that increase the score
 - Running, and blocks that break when hit from below
+- A night level lit with normal maps
 - Maps made in [Tiled](https://www.mapeditor.org), spritesheets and animations
 - A camera that follows the player
 - A small AABB collision library inspired by [bump.lua](https://github.com/kikito/bump.lua)
@@ -45,6 +46,8 @@ yarn love
 | Climb      | `Up` / `W`, `Down` / `S` on ladders | Stick or D-pad up and down    |
 | Swim up    | Hold jump in water                  | Hold `A` in water             |
 | Run        | `Shift` / `Z`                       | `X`                           |
+| Day/night  | `N`                                 | `Y`                           |
+| Lighting   | `L` (night level)                   | `LB`                          |
 | Fullscreen | `F11` / `F`                         | `Back`                        |
 
 The window can be resized; the game scales with it.
@@ -54,6 +57,10 @@ On the brick walls, hold towards the wall to slide and press jump again to kick 
 ## Editing the level
 
 Open `src/levels/demo.json` in [Tiled](https://www.mapeditor.org), save it as JSON and run `yarn build`. The `game` layer collides and `scenery` is only drawn; `.claude/skills/edit-level/SKILL.md` lists the tile types and objects.
+
+## Normal maps
+
+The `*-normal.png` files in `assets/` are generated from the spritesheets by `python3 scripts/normal_maps.py` (needs [Pillow](https://python-pillow.org)). Run it again if a spritesheet changes.
 
 ## Scripts
 

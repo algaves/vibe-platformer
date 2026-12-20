@@ -100,4 +100,29 @@ test('the demo map is the size of the demo level', function()
     assert(math.abs(demo.spawn.x - 213) < 0.001 and math.abs(demo.spawn.y - 432) < 0.001, 'spawn')
 end)
 
+test('a colour property loses its alpha', function()
+    local color = tiled.parseColor('#80ff8000')
+    harness.equal(color[1], 1, 'red')
+    assert(math.abs(color[2] - 128 / 255) < 0.001, 'green')
+    harness.equal(color[3], 0, 'blue')
+end)
+
+test('the night map has darkness, lights, coins and a free spawn', function()
+    local night = level.nightLevel
+    assert(night.ambient, 'ambient')
+    assert(#night.lights > 8, 'lights')
+    assert(not level.demoLevel.ambient and #level.demoLevel.lights == 0, 'the day level is not lit')
+    local coins = 0
+    for i, id in ipairs(night.tiles) do
+        if id == 3 then
+            coins = coins + 1
+        end
+        local x, y = (i - 1) % night.width * 30, math.floor((i - 1) / night.width) * 30
+        local spawn = night.spawn
+        local overlaps = x < spawn.x + 24 and x + 30 > spawn.x and y < spawn.y + 48 and y + 30 > spawn.y
+        assert(not (overlaps and id > 0), 'spawn is blocked')
+    end
+    harness.equal(coins, 7, 'coins')
+end)
+
 harness.done()

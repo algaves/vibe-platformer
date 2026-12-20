@@ -19,6 +19,7 @@ Notable changes to this project are documented here. The format is based on [Kee
 - Tiles, coins and moving platforms are drawn with the pack art.
 - Animated coins, water and springs.
 - The player is an animated character.
+- 2D lighting with normal maps, and a night level to show it (`N`; `L` toggles the lighting).
 - Running (`Shift` / `Z`, gamepad `X`) with its own animation.
 - Breakable blocks: hit them from below.
 - Gamepad support.

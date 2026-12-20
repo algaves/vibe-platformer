@@ -80,6 +80,14 @@ export function property(
     return item.properties?.find((entry) => entry.name == name)?.value;
 }
 
+/** A colour property, `#AARRGGBB` or `#RRGGBB`, without its alpha. */
+export function parseColor(value: string): [number, number, number] {
+    const hex = value.slice(-6);
+    const channel = (at: number) => parseInt(hex.slice(at, at + 2), 16) / 255;
+
+    return [channel(0), channel(2), channel(4)];
+}
+
 /** An orthogonal, finite map with one embedded tileset. */
 export class Tilemap {
     public readonly tileset: TiledTileset;

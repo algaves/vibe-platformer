@@ -4,10 +4,12 @@ import { GridCollision } from '@/broadphase/grid';
 import { rangeAxis2D } from '@utils/generator';
 import { createColor } from '@utils/colors';
 import { viewport } from '@utils/viewport';
-import { demoLevel, demoMap } from '@/dynamic/level';
+import { demoLevel, demoMap, nightLevel, nightMap } from '@/dynamic/level';
 import { PlayerSprite } from '@/dynamic/player';
 import { Scene } from '@/dynamic/scene';
-import { loadSpriteSheet } from '@/graphics/spritesheet';
+import { Lighting } from '@/graphics/lighting';
+import { loadSpriteSheet, SpriteSheet } from '@/graphics/spritesheet';
+import type { Image } from 'love.graphics';
 import { tileType } from '@/dynamic/tiles';
 import { MovingPlatform, movePlatforms } from '@/dynamic/platforms';
 import { Tile } from '@/dynamic/tile';
@@ -17,33 +19,51 @@ import DynamicEntity from '@/dynamic/entities/DynamicEntity';
 
 /* World variables */
 const defaultColor: RGB = [1, 1 / 2, 0];
+const noTint: RGB = [1, 1, 1];
+const skyColor: RGB = createColor(195, 227, 255);
+/** The light the player carries in a dark level. */
+const lampColor: RGB = [1, 0.9, 0.75];
+const lampRadius = 170;
+const levels = [
+    { map: demoMap, data: demoLevel },
+    { map: nightMap, data: nightLevel },
+];
 
 /* Player variables */
 let player: DynamicEntity;
 let playerSprite: PlayerSprite;
 
 /* Game variables */
+let current = 0;
 let level: Tile[];
 let platforms: MovingPlatform[];
-const coins = demoLevel.tiles.filter(
-    (id) => id > 0 && tileType(id).collectible
-).length;
+let coins: number;
 let worldCollisionSystem: CollisionSystem<Tile>;
 let scene: Scene;
-const backgroundColor: [number, number, number] = createColor(195, 227, 255);
 
-love.load = () => {
-    love.window.setVSync(1);
+/* Lighting */
+let lighting: Lighting;
+let lightingOn = true;
+let tileNormals: Image;
+let characterNormals: Image;
 
+/* Images, loaded once for every level */
+let tileSheet: SpriteSheet;
+let backgroundSheet: SpriteSheet;
+
+function startLevel(index: number) {
+    const { map, data } = levels[index];
+    const { width, height, tileSize, tiles } = data;
+
+    current = index;
     level = [];
     worldCollisionSystem = new GridCollision<Tile>();
     player = new DynamicEntity(
-        new Vector2(demoLevel.spawn.x, demoLevel.spawn.y),
+        new Vector2(data.spawn.x, data.spawn.y),
         new Vector2(24, 48),
         defaultColor
     );
-
-    const { width, height, tileSize, tiles } = demoLevel;
+    coins = tiles.filter((id) => id > 0 && tileType(id).collectible).length;
 
     rangeAxis2D(width, height).forEach((v, i) => {
         const id = tiles[i];
@@ -56,36 +76,47 @@ love.load = () => {
                 tileType(id).color
             );
 
-            tile.gid = demoLevel.art?.[i];
+            tile.gid = data.art?.[i];
             level.push(tile);
         }
     });
 
-    platforms = demoLevel.platforms.map((path) => new MovingPlatform(path));
+    platforms = data.platforms.map((path) => new MovingPlatform(path));
     platforms.forEach((platform) => level.push(platform));
 
     level.forEach((item) => worldCollisionSystem.add(item));
 
-    scene = new Scene(
-        demoMap,
-        loadSpriteSheet('assets/spritesheet-tiles-default'),
-        loadSpriteSheet('assets/spritesheet-backgrounds-default'),
-        tileSize
-    );
+    scene = new Scene(map, tileSheet, backgroundSheet, tileSize);
+}
+
+love.load = () => {
+    love.window.setVSync(1);
+
+    tileSheet = loadSpriteSheet('assets/spritesheet-tiles-default');
+    backgroundSheet = loadSpriteSheet('assets/spritesheet-backgrounds-default');
     playerSprite = new PlayerSprite(
         loadSpriteSheet('assets/spritesheet-characters-default')
     );
+    tileNormals = love.graphics.newImage('assets/spritesheet-tiles-normal.png');
+    characterNormals = love.graphics.newImage(
+        'assets/spritesheet-characters-normal.png'
+    );
+    lighting = new Lighting();
+
+    startLevel(0);
 };
 
 love.update = (dt: number) => {
-    movePlatforms(dt, platforms, player, worldCollisionSystem, demoLevel);
+    const { data } = levels[current];
+
+    movePlatforms(dt, platforms, player, worldCollisionSystem, data);
 
     player = processEntityFromWorld(
         dt,
         player,
         readInputControl(),
         worldCollisionSystem,
-        demoLevel,
+        data,
         level
     );
 
@@ -101,6 +132,10 @@ love.update = (dt: number) => {
     playerSprite.update(dt, player);
 };
 
+function nextLevel() {
+    startLevel((current + 1) % levels.length);
+}
+
 function toggleFullscreen() {
     const [fullscreen] = love.window.getFullscreen();
 
@@ -110,12 +145,20 @@ function toggleFullscreen() {
 love.keypressed = (key) => {
     if (key == 'f11' || key == 'f') {
         toggleFullscreen();
+    } else if (key == 'n') {
+        nextLevel();
+    } else if (key == 'l') {
+        lightingOn = !lightingOn;
     }
 };
 
 love.gamepadpressed = (_, button) => {
     if (button == 'back') {
         toggleFullscreen();
+    } else if (button == 'y') {
+        nextLevel();
+    } else if (button == 'leftshoulder') {
+        lightingOn = !lightingOn;
     }
 };
 
@@ -126,7 +169,16 @@ love.draw = () => {
         new PrintLineGenerator(new Vector2(0, 0), 12)
     );
 
-    love.graphics.setBackgroundColor(backgroundColor);
+    const { lights, ambient } = levels[current].data;
+    // Darkness shows only with the lighting on.
+    const dark = lightingOn ? ambient : undefined;
+    const tint = dark || noTint;
+
+    love.graphics.setBackgroundColor(
+        skyColor[0] * tint[0],
+        skyColor[1] * tint[1],
+        skyColor[2] * tint[2]
+    );
 
     // Whole screen pixels, so that no seams show between tiles.
     const snap = (value: number) => Math.floor(value * view.scale) / view.scale;
@@ -134,16 +186,35 @@ love.draw = () => {
     const cameraY = snap(view.height / 2 - player.height / 2 - player.y);
 
     love.graphics.scale(view.scale);
-    scene.drawBackground(cameraX, view.width, view.height);
+    scene.drawBackground(cameraX, view.width, view.height, tint);
     love.graphics.translate(cameraX, cameraY);
+
+    if (dark) {
+        const x = player.x + player.width / 2;
+        const y = player.y + player.height / 2;
+        const lamp = { x, y, color: lampColor, radius: lampRadius };
+
+        lighting.apply([lamp, ...(lights || [])], dark, x, y);
+        lighting.useNormalMap(tileNormals);
+    }
 
     scene.draw(level);
 
+    if (dark) {
+        lighting.useNormalMap(characterNormals);
+    }
+
     playerSprite.draw(player);
+    lighting.stop();
 
     love.graphics.translate(-cameraX, -cameraY);
 
-    love.graphics.setColor(0.15, 0.15, 0.25);
+    // Readable on the day sky and in the dark.
+    if (dark) {
+        love.graphics.setColor(0.9, 0.9, 1);
+    } else {
+        love.graphics.setColor(0.15, 0.15, 0.25);
+    }
 
     printLn('FPS: ' + love.timer.getFPS());
     printLn(`Position: [${Math.floor(player.x)}, ${Math.floor(player.y)}]`);

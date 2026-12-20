@@ -1,7 +1,16 @@
 import { Vector2 } from '@/collision';
 import { PlatformDefinition } from '@/dynamic/platforms';
 import { tileType } from '@/dynamic/tiles';
-import { decodeGid, property, Tilemap, TiledObject } from '@/tilemap/tiled';
+import { Light } from '@/graphics/lighting';
+import {
+    decodeGid,
+    parseColor,
+    property,
+    Tilemap,
+    TiledObject,
+} from '@/tilemap/tiled';
+import RGB from '@/types/color';
+import * as night from '@/levels/night.json';
 import * as demo from '@/levels/demo.json';
 
 /** Side of a tile in the world, in pixels, whatever size its art is. */
@@ -20,11 +29,15 @@ export interface Level {
     /** Raw map gid of each cell, to draw it. */
     readonly art?: number[];
     readonly platforms: PlatformDefinition[];
+    readonly lights?: Light[];
+    /** Light that reaches everywhere. A level with it is a dark one. */
+    readonly ambient?: RGB;
 }
 
 /**
  * The `game` layer collides: the `type` property of each tile is an id of
- * `tileTypes`. The `spawn` and `platform` objects give the rest.
+ * `tileTypes`. The `spawn`, `platform` and `light` objects and the `ambient`
+ * map property give the rest.
  */
 export function loadLevel(tilemap: Tilemap): Level {
     const { width, height, tilewidth } = tilemap.map;
@@ -54,6 +67,18 @@ export function loadLevel(tilemap: Tilemap): Level {
         speed: property(object, 'speed') as number,
     });
 
+    const light = (object: TiledObject): Light => {
+        const position = point(object.x, object.y);
+
+        return {
+            x: position.x,
+            y: position.y,
+            color: parseColor(property(object, 'color') as string),
+            radius: property(object, 'radius') as number,
+        };
+    };
+    const ambient = property(tilemap.map, 'ambient') as string | undefined;
+
     const spawn = tilemap.objects.find((object) => object.name == 'spawn');
 
     if (typeof spawn == 'undefined') {
@@ -70,8 +95,15 @@ export function loadLevel(tilemap: Tilemap): Level {
         platforms: tilemap.objects
             .filter((object) => object.name == 'platform')
             .map((object) => platform(object)),
+        lights: tilemap.objects
+            .filter((object) => object.name == 'light')
+            .map((object) => light(object)),
+        ambient: ambient ? parseColor(ambient) : undefined,
     };
 }
 
 export const demoMap = new Tilemap(demo);
 export const demoLevel: Level = loadLevel(demoMap);
+
+export const nightMap = new Tilemap(night);
+export const nightLevel: Level = loadLevel(nightMap);
