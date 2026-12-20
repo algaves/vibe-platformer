@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ElementTree
 
 from PIL import Image, ImageChops, ImageFilter
 
-SHEETS = ('tiles', 'characters')
+SHEETS = ('tiles', 'characters', 'enemies')
 OUTLINE = 80
 BLUR = 3
 STRENGTH = 6.0
@@ -50,6 +50,9 @@ def main():
 
         result.convert('RGB').save(f'assets/spritesheet-{name}-normal.png', optimize=True)
         print(name, result.size)
+
+    sword = Image.open('assets/sword.png').convert('RGBA')
+    frame_normals(sword).convert('RGB').save('assets/sword-normal.png', optimize=True)
 
 
 if __name__ == '__main__':

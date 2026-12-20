@@ -122,7 +122,35 @@ test('the night map has darkness, lights, coins and a free spawn', function()
         local overlaps = x < spawn.x + 24 and x + 30 > spawn.x and y < spawn.y + 48 and y + 30 > spawn.y
         assert(not (overlaps and id > 0), 'spawn is blocked')
     end
-    harness.equal(coins, 7, 'coins')
+    harness.equal(coins, 9, 'coins')
+end)
+
+test('every door has a lever, every lock a key, and enemies are known', function()
+    local enemyTypes = require('dynamic.enemies').enemyTypes
+    for label, data in pairs({ day = level.demoLevel, night = level.nightLevel }) do
+        local levers, keys, needed, locks, enemies = {}, {}, {}, {}, 0
+        for _, object in ipairs(data.objects) do
+            if object.kind == 'lever' then
+                levers[object.name] = true
+            elseif object.kind == 'key' then
+                keys[object.name] = true
+            elseif object.kind == 'door' then
+                needed[object.name] = true
+            elseif object.kind == 'lock' then
+                locks[object.name] = true
+            elseif object.kind == 'enemy' then
+                assert(enemyTypes[object.name], label .. ': unknown enemy')
+                enemies = enemies + 1
+            end
+        end
+        for name in pairs(needed) do
+            assert(levers[name], label .. ': no lever for ' .. name)
+        end
+        for color in pairs(locks) do
+            assert(keys[color], label .. ': no key for ' .. color)
+        end
+        assert(enemies >= 2, label .. ': enemies')
+    end
 end)
 
 harness.done()

@@ -16,6 +16,22 @@ import * as demo from '@/levels/demo.json';
 /** Side of a tile in the world, in pixels, whatever size its art is. */
 const TILE_SIZE = 30;
 
+/** An `enemy`, `lever`, `door`, `sign`, `key` or `lock` of the map. */
+export interface LevelObject {
+    readonly kind: string;
+    /** Top left corner and size in pixels; points have no size. */
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    /** Enemy type, door name, or key and lock colour. */
+    readonly name?: string;
+    /** What a sign says. */
+    readonly text?: string;
+}
+
+const OBJECT_KINDS = ['enemy', 'lever', 'door', 'sign', 'key', 'lock'];
+
 export interface Level {
     /** Size in tiles. */
     readonly width: number;
@@ -30,6 +46,7 @@ export interface Level {
     readonly art?: number[];
     readonly platforms: PlatformDefinition[];
     readonly lights?: Light[];
+    readonly objects?: LevelObject[];
     /** Light that reaches everywhere. A level with it is a dark one. */
     readonly ambient?: RGB;
 }
@@ -77,6 +94,24 @@ export function loadLevel(tilemap: Tilemap): Level {
             radius: property(object, 'radius') as number,
         };
     };
+    const levelObject = (object: TiledObject): LevelObject => {
+        const position = point(object.x, object.y);
+        const size = point(object.width, object.height);
+        const name =
+            property(object, 'type') ||
+            property(object, 'door') ||
+            property(object, 'color');
+
+        return {
+            kind: object.name,
+            x: position.x,
+            y: position.y,
+            width: size.x,
+            height: size.y,
+            name: name as string | undefined,
+            text: property(object, 'text') as string | undefined,
+        };
+    };
     const ambient = property(tilemap.map, 'ambient') as string | undefined;
 
     const spawn = tilemap.objects.find((object) => object.name == 'spawn');
@@ -99,6 +134,9 @@ export function loadLevel(tilemap: Tilemap): Level {
             .filter((object) => object.name == 'light')
             .map((object) => light(object)),
         ambient: ambient ? parseColor(ambient) : undefined,
+        objects: tilemap.objects
+            .filter((object) => OBJECT_KINDS.includes(object.name))
+            .map((object) => levelObject(object)),
     };
 }
 
