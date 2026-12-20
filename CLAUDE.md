@@ -42,6 +42,8 @@ Physics constants are at the top of `update.ts`, in pixels and seconds; `entity.
 
 A `Level` has its size, tile size, spawn point, moving platforms and a flat, row-major array of tile ids; falling below it respawns the player. `loadLevel` reads them from a Tiled map: the `type` property of the tiles in the `game` layer, and the `spawn` and `platform` objects. Art is 64px and the world 30px per tile. `tileType(id)` gives colour, collision response and effect (`collectible`, `wallSlide`); `0` is empty and unknown ids are solid.
 
+**Lighting.** `graphics/lighting.ts` is a shader for up to 8 point lights with a normal map per spritesheet. A level with an `ambient` colour is dark (`levels/night.json`); its `light` objects and a lamp on the player light it. The normal maps come from `scripts/normal_maps.py` and are committed.
+
 **`src/tilemap/`** (Tiled maps) and **`src/graphics/`** (spritesheets, animator) are generic: they know nothing about the game, and their parsing and timing run without LÖVE.
 
 **`src/collision.ts`** is a small AABB library modelled on Lua's `bump.lua`, and also defines `Vector2` and `Rect`, which the rest of the code builds on.
