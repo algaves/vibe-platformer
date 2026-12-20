@@ -16,8 +16,8 @@ const BACKGROUND_SIZE = 256;
 const springClips: Record<string, Clip<string>> = {
     bounce: {
         frames: [
-            { value: 'spring_out', duration: 0.2 },
-            { value: 'spring', duration: 0 },
+            { value: 'launch_pad_out', duration: 0.2 },
+            { value: 'launch_pad', duration: 0 },
         ],
         loop: false,
     },
@@ -159,7 +159,7 @@ export class Scene {
             const side = i == 0 ? 'left' : i == pieces - 1 ? 'right' : 'middle';
 
             this.sheet.draw(
-                'terrain_stone_cloud_' + side,
+                'slab_' + side,
                 platform.x + i * this.tileSize,
                 platform.y,
                 this.tileSize,
@@ -169,8 +169,9 @@ export class Scene {
     }
 
     /**
-     * Fills the screen behind the map: clouds over the landscape named by the
-     * `background` property of the map. Draw it before moving the camera.
+     * Fills the screen behind the map: the upper wall, repeated up to the top
+     * of the screen, over the lower one named by the `background` property
+     * of the map. Draw it before moving the camera.
      */
     drawBackground(cameraX: number, width: number, height: number, tint: RGB) {
         const landscape = property(this.tilemap.map, 'background') as string;
@@ -182,13 +183,19 @@ export class Scene {
         love.graphics.setColor(...tint);
 
         for (let x = start; x < width; x += BACKGROUND_SIZE) {
-            this.backgrounds.draw(
-                'background_clouds',
-                x,
-                horizon - BACKGROUND_SIZE,
-                BACKGROUND_SIZE,
-                BACKGROUND_SIZE
-            );
+            for (
+                let y = horizon - BACKGROUND_SIZE;
+                y > -BACKGROUND_SIZE;
+                y -= BACKGROUND_SIZE
+            ) {
+                this.backgrounds.draw(
+                    'background_lab_upper',
+                    x,
+                    y,
+                    BACKGROUND_SIZE,
+                    BACKGROUND_SIZE
+                );
+            }
             this.backgrounds.draw(
                 landscape,
                 x,
@@ -228,7 +235,7 @@ export class Scene {
 
             const spring = this.springs.get(tile);
 
-            if (spring && spring.value == 'spring_out') {
+            if (spring && spring.value == 'launch_pad_out') {
                 love.graphics.setColor(1, 1, 1);
                 this.sheet.draw(
                     spring.value,
@@ -246,7 +253,7 @@ export class Scene {
         this.debris.forEach((debris) => {
             debris.pieces.forEach((piece) => {
                 this.sheet.draw(
-                    'brick_grey',
+                    'metal_cracked',
                     piece.x - this.tileSize / 2,
                     piece.y - this.tileSize / 2,
                     this.tileSize,

@@ -1,0 +1,24 @@
+Platformer Animations
+
+Author:  Clint Bellanger (https://opengameart.org/users/clint-bellanger)
+Source:  https://opengameart.org/content/platformer-animations
+Posted:  April 28, 2010
+License: CC-BY 3.0 (Creative Commons Attribution 3.0 Unported)
+         https://creativecommons.org/licenses/by/3.0/
+
+Files in this folder, copied unchanged from the page above:
+
+  platformer_sprites_base.png         512x576, 16-bit grey + alpha
+  platformer_sprites_pixelized_0.png  512x576, RGBA, pixelized version
+  platformer_sprites.gif              64x64 animated preview
+
+Frames are 64x64 px on an 8-column grid (32 px = 1 m). Rows in order:
+stance (4), run (8), swing weapon (4), block (2), hit and die (6),
+cast spell (4), shoot bow (4), walk (8), duck (2), jump and fall (6),
+ascend stairs (8), descend stairs (8), stand (1).
+
+The animations were applied to the author's male model from
+https://opengameart.org/content/base-human-models-low-poly
+
+Attribution required by CC-BY 3.0: credit "Clint Bellanger" and link the
+source page and the license.

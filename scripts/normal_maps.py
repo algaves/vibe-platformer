@@ -1,4 +1,4 @@
-"""Builds the normal maps of the spritesheets in assets/. Needs Pillow.
+"""Builds the normal map of the character spritesheet in assets/. Needs Pillow.
 
 The height of a frame is its shape (alpha) minus its dark outlines, blurred, so
 that every shape gets a bevel. Run from the repository root.
@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ElementTree
 
 from PIL import Image, ImageChops, ImageFilter
 
-SHEETS = ('tiles', 'characters')
+SHEETS = ('character',)
 OUTLINE = 80
 BLUR = 3
 STRENGTH = 6.0
@@ -40,7 +40,7 @@ def frame_normals(frame):
 
 def main():
     for name in SHEETS:
-        path = f'assets/spritesheet-{name}-default'
+        path = f'assets/spritesheet-{name}'
         sheet = Image.open(path + '.png').convert('RGBA')
         result = Image.new('RGBA', sheet.size, FLAT)
 

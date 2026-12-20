@@ -13,13 +13,14 @@ local function read(path)
     return text
 end
 
-test('the atlas parser reads every frame of the pack', function()
-    local tiles = spritesheet.parseAtlas(read('assets/spritesheet-tiles-default.xml'))
-    local water = tiles:get('water')
-    assert(water and water.width == 64 and water.height == 64, 'water')
-    harness.equal(tiles.size, 314, 'tiles')
-    local characters = spritesheet.parseAtlas(read('assets/spritesheet-characters-default.xml'))
-    harness.equal(characters:get('character_green_idle').width, 128, 'character width')
+test('the atlas parser reads every frame of the tileset', function()
+    local tiles = spritesheet.parseAtlas(read('assets/spritesheet-tiles-lab.xml'))
+    local liquid = tiles:get('liquid')
+    assert(liquid and liquid.width == 64 and liquid.height == 64, 'liquid')
+    harness.equal(tiles.size, 40, 'tiles')
+    local character = spritesheet.parseAtlas(read('assets/spritesheet-character.xml'))
+    harness.equal(character:get('stance_0').width, 64, 'character width')
+    harness.equal(character.size, 65, 'character frames')
 end)
 
 test('grid frames skip the spacing', function()

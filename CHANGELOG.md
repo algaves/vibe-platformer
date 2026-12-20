@@ -23,6 +23,7 @@ Notable changes to this project are documented here. The format is based on [Kee
 - Running (`Shift` / `Z`, gamepad `X`) with its own animation.
 - Breakable blocks: hit them from below.
 - Gamepad support.
+- Own lab tileset and backgrounds (white and grey panels), drawn by `scripts/lab_art.py`.
 - A resizable window that scales the game, and fullscreen (`F11`, `F` or gamepad `Back`).
 - A redesigned demo level with terrain edges, scenery and a background.
 - A `code-style` skill describing how the code is written and organized.
@@ -43,6 +44,11 @@ Notable changes to this project are documented here. The format is based on [Kee
 - Updated the dependencies, including TypeScript 6.0.2, TypeScriptToLua 1.37.5 and ESLint 10.
 - Migrated the ESLint configuration to `eslint.config.mjs`.
 - Ignore local Claude Code, editor and operating system files.
+- The player is the character from Platformer Animations by Clint Bellanger (CC-BY 3.0), with walk, run, jump, fall and climb animations.
+
+### Removed
+
+- The Kenney New Platformer Pack; all its art has been replaced.
 
 ## 2026-12-19
 
