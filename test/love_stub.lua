@@ -6,6 +6,13 @@ package.preload['love.math'] = function()
 end
 
 love = {
+    joystick = {
+        -- Connected gamepads, filled by the tests.
+        pads = {},
+        getJoysticks = function()
+            return love.joystick.pads
+        end,
+    },
     keyboard = {
         isDown = function(...)
             for _, key in ipairs({ ... }) do

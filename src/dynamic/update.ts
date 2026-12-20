@@ -3,6 +3,7 @@ import { Level } from '@/dynamic/level';
 import { Tile } from '@/dynamic/tile';
 import { tileType } from '@/dynamic/tiles';
 import DynamicEntity from '@/dynamic/entities/DynamicEntity';
+import { isPadDown, padAxis } from '@utils/gamepad';
 
 interface Input {
     readonly id: number;
@@ -54,25 +55,37 @@ function approach(
     return target + (value - target) * Math.pow(damping, 60 * dt);
 }
 
+/** Keyboard and gamepads together. */
 export function readInputControl(): Input {
     let direction = 0;
-    let jumping = false;
     let running = false;
-    let scratch = false;
 
-    if (love.keyboard.isDown('left', 'a')) {
+    const stickX = padAxis('leftx');
+    const stickY = padAxis('lefty');
+    const up =
+        love.keyboard.isDown('up', 'w') || isPadDown('dpup') || stickY < 0;
+    const down =
+        love.keyboard.isDown('down', 's') || isPadDown('dpdown') || stickY > 0;
+    const hop = love.keyboard.isDown('space') || isPadDown('a');
+    // On the gamepad only `A` jumps; up is for ladders.
+    const jumping = love.keyboard.isDown('up', 'w') || hop;
+    const scratch = down && !jumping;
+
+    if (
+        love.keyboard.isDown('left', 'a') ||
+        isPadDown('dpleft') ||
+        stickX < 0
+    ) {
         direction = -1;
-    } else if (love.keyboard.isDown('right', 'd')) {
+    } else if (
+        love.keyboard.isDown('right', 'd') ||
+        isPadDown('dpright') ||
+        stickX > 0
+    ) {
         direction = 1;
     }
 
-    if (love.keyboard.isDown('up', 'w', 'space')) {
-        jumping = true;
-    } else if (love.keyboard.isDown('down', 's')) {
-        scratch = true;
-    }
-
-    if (love.keyboard.isDown('lshift', 'z')) {
+    if (love.keyboard.isDown('lshift', 'z') || isPadDown('x')) {
         running = true;
     }
 
@@ -82,8 +95,8 @@ export function readInputControl(): Input {
         jumping: jumping,
         running: running,
         scratch: scratch,
-        climb: love.keyboard.isDown('up', 'w') ? -1 : scratch ? 1 : 0,
-        hop: love.keyboard.isDown('space'),
+        climb: up ? -1 : scratch ? 1 : 0,
+        hop: hop,
     };
 }
 
