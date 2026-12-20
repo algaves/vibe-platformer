@@ -34,7 +34,7 @@ yarn bench                 # build, then time LinearCollision.move
 
 ## Architecture
 
-**`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks and tile creation. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD; both are scaled to the window by `utils/viewport.ts`.
+**`src/main.ts`** wires the game together: the `love.load` / `love.update` / `love.draw` callbacks and input events. The camera is a `love.graphics.translate` centred on the player, undone before drawing the HUD; both are scaled to the window by `utils/viewport.ts`.
 
 **`src/dynamic/`** holds the game objects and their per-frame logic. `entities/DynamicEntity.ts` is the player, which owns its movement state and score; `tile.ts` is `Tile`; `tiles.ts` is the registry of tile types; `level.ts` builds the level from its map; `scene.ts` draws the background and tiles; `player.ts` chooses and draws the player animation; `platforms.ts` moves platforms, before the player each frame. `update.ts` reads the keyboard and gamepads (`readInputControl`) and does movement, gravity, collisions, collectibles, wall sliding and jumping (`processEntityFromWorld`). `scratch` is the down key.
 
@@ -45,6 +45,8 @@ A `Level` has its size, tile size, spawn point, moving platforms and a flat, row
 **Lighting.** `graphics/lighting.ts` is a shader for up to 8 point lights with a normal map per spritesheet. A level with an `ambient` colour is dark (`levels/night.json`); its `light` objects and a lamp on the player light it. The normal maps come from `scripts/normal_maps.py` and are committed.
 
 **`src/tilemap/`** (Tiled maps) and **`src/graphics/`** (spritesheets, animator) are generic: they know nothing about the game, and their parsing and timing run without LÖVE.
+
+**Combat and interaction.** `dynamic/world.ts` holds the level being played and updates it: the player, then weapons (`weapons.ts`), enemies (`enemies.ts`, types as data) and levers, doors, signs, keys and locks (`interaction.ts`, closed doors and locks are solid tiles in the collision system). `actors.ts` draws them; `main.ts` only wires. They are placed with map objects.
 
 **`src/collision.ts`** is a small AABB library modelled on Lua's `bump.lua`, and also defines `Vector2` and `Rect`, which the rest of the code builds on.
 

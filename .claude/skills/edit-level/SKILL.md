@@ -13,6 +13,7 @@ The level is `src/levels/demo.json`, a [Tiled](https://www.mapeditor.org) map ex
 - The object layer has a `spawn` point (top left corner of the player) and `platform` rectangles with `speed` (world pixels per second), `toX` and `toY` (map pixels).
 - The map uses 64px tiles; the world uses 30px, and `level.ts` converts.
 - `src/levels/night.json` is the dark level: the `ambient` map property (colour) makes it dark, and `light` point objects take `color` and `radius` (world pixels). At most 8 lights act at once, the player lamp included.
+- Objects, by name: `enemy` (property `type`: `slime`, `snail` or `fly`), `sign` (`text`), `lever` and `door` (`door`, a shared name), `key` and `lock` (`color`: `red`, `blue`, `green` or `yellow`). Points and rectangles start at the top left corner of their cell; doors and locks are rectangles.
 - Keep one embedded tileset and uncompressed (CSV) layers. Keep the spawn point in open space; falling below the level respawns the player.
 
 | Id       | Behavior                                                |

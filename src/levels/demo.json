@@ -11,7 +11,7 @@
     "tilewidth": 64,
     "tileheight": 64,
     "nextlayerid": 4,
-    "nextobjectid": 4,
+    "nextobjectid": 7,
     "layers": [
         {
             "id": 3,
@@ -53,12 +53,12 @@
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 62, 0, 0,
-                125, 0, 0, 0, 0, 0, 0, 0, 33, 0, 0, 32, 0, 0, 0, 116, 46, 118,
-                0, 0, 0, 0, 0, 0, 0, 310, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, 0, 0, 0, 0, 0, 0, 33, 0, 0, 32, 0, 0, 0, 116, 46, 118, 0,
+                0, 0, 0, 0, 0, 0, 310, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+                0, 0, 0, 0, 0, 0, 0, 0, 0
             ]
         },
         {
@@ -189,6 +189,63 @@
                             "name": "toY",
                             "type": "float",
                             "value": 448.0
+                        }
+                    ]
+                },
+                {
+                    "id": 4,
+                    "name": "sign",
+                    "type": "",
+                    "x": 512,
+                    "y": 960,
+                    "width": 0,
+                    "height": 0,
+                    "rotation": 0,
+                    "visible": true,
+                    "point": true,
+                    "properties": [
+                        {
+                            "name": "text",
+                            "type": "string",
+                            "value": "J swings the sword, K throws a ball. Beware of the slime!"
+                        }
+                    ]
+                },
+                {
+                    "id": 5,
+                    "name": "enemy",
+                    "type": "",
+                    "x": 1536,
+                    "y": 960,
+                    "width": 0,
+                    "height": 0,
+                    "rotation": 0,
+                    "visible": true,
+                    "point": true,
+                    "properties": [
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "value": "slime"
+                        }
+                    ]
+                },
+                {
+                    "id": 6,
+                    "name": "enemy",
+                    "type": "",
+                    "x": 960,
+                    "y": 576,
+                    "width": 0,
+                    "height": 0,
+                    "rotation": 0,
+                    "visible": true,
+                    "point": true,
+                    "properties": [
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "value": "fly"
                         }
                     ]
                 }

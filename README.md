@@ -14,6 +14,7 @@ A small 2D platformer demo for [LÖVE](https://love2d.org), written in TypeScrip
 - Collectible coins that increase the score
 - Running, and blocks that break when hit from below
 - A night level lit with normal maps
+- Enemies, a sword and throwable balls; levers, doors, signs, keys and locks
 - Maps made in [Tiled](https://www.mapeditor.org), spritesheets and animations
 - A camera that follows the player
 - A small AABB collision library inspired by [bump.lua](https://github.com/kikito/bump.lua)
@@ -45,8 +46,11 @@ yarn love
 | Drop down  | `Down` / `S`                        | Stick or D-pad down           |
 | Climb      | `Up` / `W`, `Down` / `S` on ladders | Stick or D-pad up and down    |
 | Swim up    | Hold jump in water                  | Hold `A` in water             |
+| Sword      | `J`                                 | `B`                           |
+| Ball       | `K`                                 | `RB`                          |
+| Use        | `E`                                 | `Y`                           |
 | Run        | `Shift` / `Z`                       | `X`                           |
-| Day/night  | `N`                                 | `Y`                           |
+| Day/night  | `N`                                 | `Start`                         |
 | Lighting   | `L` (night level)                   | `LB`                          |
 | Fullscreen | `F11` / `F`                         | `Back`                        |
 
