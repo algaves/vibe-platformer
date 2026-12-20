@@ -5,7 +5,11 @@ import { tileType } from '@/dynamic/tiles';
 import { Animator, Clip } from '@/graphics/animator';
 import { newQuad, SpriteSheet } from '@/graphics/spritesheet';
 import { cellTransform, tileFrame } from '@/tilemap/render';
-import { decodeGid, Tilemap } from '@/tilemap/tiled';
+import { decodeGid, property, Tilemap } from '@/tilemap/tiled';
+
+/** How much slower than the map the background scrolls. */
+const PARALLAX = 0.3;
+const BACKGROUND_SIZE = 256;
 
 const springClips: Record<string, Clip<string>> = {
     bounce: {
@@ -32,6 +36,7 @@ export class Scene {
     constructor(
         private readonly tilemap: Tilemap,
         private readonly sheet: SpriteSheet,
+        private readonly backgrounds: SpriteSheet,
         private readonly tileSize: number
     ) {
         const { firstgid, tiles } = tilemap.tileset;
@@ -61,7 +66,10 @@ export class Scene {
 
                 if (layer.name != 'game' && this.animations.has(cell.gid)) {
                     this.scenery.push({ raw, x, y });
-                } else if (cell.gid > 0 && this.isStatic(cell.gid)) {
+                } else if (
+                    cell.gid > 0 &&
+                    (layer.name != 'game' || this.isStatic(cell.gid))
+                ) {
                     batch.add(
                         this.quad(cell.gid),
                         ...this.transform(raw, x, y)
@@ -143,6 +151,37 @@ export class Scene {
                 platform.y,
                 this.tileSize,
                 this.tileSize
+            );
+        }
+    }
+
+    /**
+     * Fills the screen behind the map: clouds over the landscape named by the
+     * `background` property of the map. Draw it before moving the camera.
+     */
+    drawBackground(cameraX: number, width: number, height: number) {
+        const landscape = property(this.tilemap.map, 'background') as string;
+        const offset = (cameraX * PARALLAX) % BACKGROUND_SIZE;
+        const start =
+            ((offset + BACKGROUND_SIZE) % BACKGROUND_SIZE) - BACKGROUND_SIZE;
+        const horizon = height - BACKGROUND_SIZE;
+
+        love.graphics.setColor(1, 1, 1);
+
+        for (let x = start; x < width; x += BACKGROUND_SIZE) {
+            this.backgrounds.draw(
+                'background_clouds',
+                x,
+                horizon - BACKGROUND_SIZE,
+                BACKGROUND_SIZE,
+                BACKGROUND_SIZE
+            );
+            this.backgrounds.draw(
+                landscape,
+                x,
+                horizon,
+                BACKGROUND_SIZE,
+                BACKGROUND_SIZE
             );
         }
     }

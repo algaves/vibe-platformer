@@ -30,7 +30,7 @@ const coins = demoLevel.tiles.filter(
 let sizeWindows: [number, number];
 let worldCollisionSystem: CollisionSystem<Tile>;
 let scene: Scene;
-const backgroundColor: [number, number, number] = createColor(92, 164, 240);
+const backgroundColor: [number, number, number] = createColor(195, 227, 255);
 
 love.load = () => {
     love.window.setVSync(1);
@@ -72,6 +72,7 @@ love.load = () => {
     scene = new Scene(
         demoMap,
         loadSpriteSheet('assets/spritesheet-tiles-default'),
+        loadSpriteSheet('assets/spritesheet-backgrounds-default'),
         tileSize
     );
     playerSprite = new PlayerSprite(
@@ -111,6 +112,7 @@ love.draw = () => {
     const cameraX = Math.floor(screenSize.x / 2 - player.width / 2 - player.x);
     const cameraY = Math.floor(screenSize.y / 2 - player.height / 2 - player.y);
 
+    scene.drawBackground(cameraX, screenSize.x, screenSize.y);
     love.graphics.translate(cameraX, cameraY);
 
     scene.draw(level);
@@ -119,7 +121,7 @@ love.draw = () => {
 
     love.graphics.translate(-cameraX, -cameraY);
 
-    love.graphics.setColor(1, 1, 0);
+    love.graphics.setColor(0.15, 0.15, 0.25);
 
     printLn('FPS: ' + love.timer.getFPS());
     printLn(`Position: [${Math.floor(player.x)}, ${Math.floor(player.y)}]`);

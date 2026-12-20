@@ -7,6 +7,7 @@ description: Use when changing the level layout or adding a new tile type.
 
 The level is `src/levels/demo.json`, a [Tiled](https://www.mapeditor.org) map exported as JSON and loaded by `src/dynamic/level.ts`. Edit it in Tiled, save as JSON and rebuild.
 
+- The `scenery` tile layer is drawn behind it and never collides. Tile animations made in Tiled play in the game. The `background` map property names a frame of the backgrounds sheet.
 - The `game` tile layer collides. The `type` custom property (int) of a tileset tile is one of the ids below; a tile without it is solid.
 - Flipping a right conveyor horizontally (`X`) makes it push left.
 - The object layer has a `spawn` point (top left corner of the player) and `platform` rectangles with `speed` (world pixels per second), `toX` and `toY` (map pixels).

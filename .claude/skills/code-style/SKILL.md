@@ -14,12 +14,15 @@ Match the file you are editing. Prettier (`.prettierrc`) settles layout: 4 space
 | `src/main.ts`           | LÖVE callbacks and wiring only: create, update, draw        |
 | `src/collision.ts`      | The generic library: `Vector2`, `Rect`, responses, systems  |
 | `src/broadphase/`       | Other collision systems, extending `LinearCollision`        |
+| `src/graphics/`         | Spritesheets and animator, generic                          |
+| `src/tilemap/`          | Tiled map loading and drawing helpers, generic              |
+| `src/levels/`           | Maps exported from Tiled as JSON                            |
 | `src/dynamic/`          | Game objects and per-frame game logic                       |
 | `src/dynamic/entities/` | Entity classes with state, one per file                     |
 | `src/types/`            | One tuple type alias per file                               |
 | `src/utils/`            | Small helpers; `utils/objects/` holds capability interfaces |
 
-The library knows nothing about the game: no tile ids, no input, no `love.*`. Game rules live in `dynamic/`.
+The generic modules (`collision.ts`, `broadphase/`, `graphics/`, `tilemap/`) hold no game rules: no tile ids and no input. Only drawing and loading in `graphics/` touch `love.*`, so that parsing and timing can be tested without LÖVE. Game rules live in `dynamic/`.
 
 ## Shape of the code
 
