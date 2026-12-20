@@ -2,24 +2,33 @@ import DynamicEntity from '@/dynamic/entities/DynamicEntity';
 import { Animator, Clip, clip } from '@/graphics/animator';
 import { SpriteSheet } from '@/graphics/spritesheet';
 
-const CHARACTER = 'character_green_';
-/** Height of the art above the feet, inside its square frame. */
-const ART_HEIGHT = 97;
+/** Height of the standing figure above its feet, inside its square frame. */
+const ART_HEIGHT = 55;
 /** Slower than this, the player looks still. */
 const WALK_SPEED = 20;
 /** Faster than this, more than walking can reach, the player runs. */
 const RUN_SPEED = 370;
-/** How far the running character leans forward, in radians. */
-const RUN_LEAN = 0.15;
+
+/** Names of the frames `name_first` to `name_last` of the spritesheet. */
+const frames = (name: string, first: number, last: number) => {
+    const names: string[] = [];
+
+    for (let i = first; i <= last; i++) {
+        names.push(name + '_' + i);
+    }
+
+    return names;
+};
 
 const clips: Record<string, Clip<string>> = {
-    idle: clip(['idle'], 1),
-    walk: clip(['walk_a', 'walk_b'], 0.12),
-    run: clip(['walk_a', 'walk_b'], 0.07),
-    jump: clip(['jump'], 1),
-    climb: clip(['climb_a', 'climb_b'], 0.15),
-    duck: clip(['duck'], 1),
-    hit: clip(['hit'], 1),
+    idle: clip(frames('stance', 0, 3), 0.2),
+    walk: clip(frames('walk', 0, 7), 0.09),
+    run: clip(frames('run', 0, 7), 0.07),
+    jump: clip(['jump_1'], 1),
+    fall: clip(['jump_4'], 1),
+    climb: clip(frames('ascend', 0, 7), 0.08),
+    duck: clip(['duck_1'], 1),
+    hit: clip(['hit_0'], 1),
 };
 
 /** Name of the clip that shows what the player is doing. */
@@ -55,7 +64,12 @@ export class PlayerSprite {
     constructor(private readonly sheet: SpriteSheet) {}
 
     update(dt: number, entity: DynamicEntity) {
-        this.animator.play(playerClip(entity));
+        const name = playerClip(entity);
+
+        // The art has a rising and a falling pose.
+        this.animator.play(
+            name == 'jump' && entity.velocity.y > 0 ? 'fall' : name
+        );
 
         // Hanging still on a ladder, the climb does not go on.
         if (!entity.isClimbing || entity.velocity.y != 0) {
@@ -65,7 +79,7 @@ export class PlayerSprite {
 
     /** The feet of the art rest on the bottom of the hitbox. */
     draw(entity: DynamicEntity) {
-        const name = CHARACTER + this.animator.value;
+        const name = this.animator.value;
         const frame = this.sheet.frame(name);
         const scale = entity.height / ART_HEIGHT;
 
@@ -75,7 +89,7 @@ export class PlayerSprite {
             this.sheet.quad(name),
             entity.x + entity.width / 2,
             entity.bottom,
-            playerClip(entity) == 'run' ? entity.facing * RUN_LEAN : 0,
+            0,
             entity.facing * scale,
             scale,
             (frame.width - 1) / 2,
