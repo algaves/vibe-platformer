@@ -1,5 +1,11 @@
 import { Vector2 } from '@/collision';
 import { PlatformDefinition } from '@/dynamic/platforms';
+import { tileType } from '@/dynamic/tiles';
+import { decodeGid, property, Tilemap, TiledObject } from '@/tilemap/tiled';
+import * as demo from '@/levels/demo.json';
+
+/** Side of a tile in the world, in pixels, whatever size its art is. */
+const TILE_SIZE = 30;
 
 export interface Level {
     /** Size in tiles. */
@@ -11,56 +17,62 @@ export interface Level {
     readonly spawn: Vector2;
     /** Row-major tile ids, `width * height` long. */
     readonly tiles: number[];
+    /** Raw map gid of each cell, to draw it. */
+    readonly art?: number[];
     readonly platforms: PlatformDefinition[];
 }
 
-/** One character per tile; each stands for an id of `tileTypes`. */
-const legend = '.#=oW-T^I><~H';
+/**
+ * The `game` layer collides: the `type` property of each tile is an id of
+ * `tileTypes`. The `spawn` and `platform` objects give the rest.
+ */
+export function loadLevel(tilemap: Tilemap): Level {
+    const { width, height, tilewidth } = tilemap.map;
+    const scale = TILE_SIZE / tilewidth;
+    const point = (x: number, y: number) => new Vector2(x * scale, y * scale);
+    const art = tilemap.data('game');
 
-const rows = [
-    '#......................................#',
-    '#W..W..................................#',
-    '#Wo.W..................................#',
-    '#W..W..................................#',
-    '#W..W.............o.......H............#',
-    '#W..W.....................H.o........o.#',
-    '#W..W.....................H===.........#',
-    '#W..W.......o.............H............#',
-    '#W.oW.....----............H............#',
-    '#W..W.....................H............#',
-    '#W..W..................o..H............#',
-    '#W..W.................===.H............#',
-    '#W......----..............H...#~~~~~#..#',
-    '#W........................H...#~~~~~#..#',
-    '#Wo.......................H...#~~~~~#..#',
-    '#W........................H...#~~o~~#..#',
-    '#########IIII>>>#^^##T###############<<#',
-    '########################################',
-];
+    const tiles = art.map((raw) => {
+        const { gid, flipX } = decodeGid(raw);
 
-export const demoLevel: Level = {
-    width: rows[0].length,
-    height: rows.length,
-    tileSize: 30,
-    spawn: new Vector2(213, 432),
-    tiles: rows
-        .join('')
-        .split('')
-        .map((char) => legend.indexOf(char)),
-    platforms: [
-        // Across the top, towards the ladder ledge.
-        {
-            from: new Vector2(690, 180),
-            to: new Vector2(450, 180),
-            size: new Vector2(90, 30),
-            speed: 60,
-        },
-        // Lift on the far right.
-        {
-            from: new Vector2(1110, 450),
-            to: new Vector2(1110, 210),
-            size: new Vector2(60, 30),
-            speed: 60,
-        },
-    ],
-};
+        if (gid == 0) {
+            return 0;
+        }
+
+        const entry = tilemap.tile(gid);
+        const id = ((entry && property(entry, 'type')) || 1) as number;
+
+        return (flipX && tileType(id).mirrored) || id;
+    });
+
+    const platform = (object: TiledObject): PlatformDefinition => ({
+        from: point(object.x, object.y),
+        to: point(
+            property(object, 'toX') as number,
+            property(object, 'toY') as number
+        ),
+        size: point(object.width, object.height),
+        speed: property(object, 'speed') as number,
+    });
+
+    const spawn = tilemap.objects.find((object) => object.name == 'spawn');
+
+    if (typeof spawn == 'undefined') {
+        throw new Error('The map has no spawn object');
+    }
+
+    return {
+        width,
+        height,
+        tileSize: TILE_SIZE,
+        spawn: point(spawn.x, spawn.y),
+        tiles,
+        art,
+        platforms: tilemap.objects
+            .filter((object) => object.name == 'platform')
+            .map((object) => platform(object)),
+    };
+}
+
+export const demoMap = new Tilemap(demo);
+export const demoLevel: Level = loadLevel(demoMap);

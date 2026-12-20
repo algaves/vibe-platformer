@@ -15,6 +15,7 @@ Notable changes to this project are documented here. The format is based on [Kee
 - Moving platforms that carry and push the player.
 - A larger demo level that uses every tile type; the HUD counts coins.
 - Graphics from the Kenney New Platformer Pack (CC0), copied into `dist/` by the build.
+- Levels are Tiled maps exported as JSON (`src/levels/`).
 - A `code-style` skill describing how the code is written and organized.
 - Headless tests (`yarn test`) and a benchmark (`yarn bench`) for the collision library.
 - `CLAUDE.md`, `MEMORY.md`, `CONTRIBUTING.md` and this changelog.
