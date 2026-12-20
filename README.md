@@ -35,14 +35,17 @@ yarn love
 
 ## Controls
 
-| Action     | Keys                                |
-| ---------- | ----------------------------------- |
-| Move left  | `Left` / `A`                        |
-| Move right | `Right` / `D`                       |
-| Jump       | `Space` / `W` / `Up`                |
-| Drop down  | `Down` / `S`                        |
-| Climb      | `Up` / `W`, `Down` / `S` on ladders |
-| Swim up    | Hold jump in water                  |
+| Action     | Keys                                | Gamepad                       |
+| ---------- | ----------------------------------- | ----------------------------- |
+| Move left  | `Left` / `A`                        | Left stick or D-pad left      |
+| Move right | `Right` / `D`                       | Left stick or D-pad right     |
+| Jump       | `Space` / `W` / `Up`                | `A`                           |
+| Drop down  | `Down` / `S`                        | Stick or D-pad down           |
+| Climb      | `Up` / `W`, `Down` / `S` on ladders | Stick or D-pad up and down    |
+| Swim up    | Hold jump in water                  | Hold `A` in water             |
+| Fullscreen | `F11` / `F`                         | `Back`                        |
+
+The window can be resized; the game scales with it.
 
 On the brick walls, hold towards the wall to slide and press jump again to kick off.
 
