@@ -43,7 +43,7 @@ yarn love
 | Climb      | `Up` / `W`, `Down` / `S` on ladders |
 | Swim up    | Hold jump in water                  |
 
-On the green walls, hold towards the wall to slide and press jump again to kick off.
+On the brick walls, hold towards the wall to slide and press jump again to kick off.
 
 ## Scripts
 

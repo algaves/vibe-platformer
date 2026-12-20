@@ -136,6 +136,13 @@ export class Tilemap {
         return objects;
     }
 
+    /** Custom property of the tile of a gid. */
+    property(gid: number, name: string): unknown {
+        const entry = this.tile(gid);
+
+        return entry && property(entry, name);
+    }
+
     /** Tileset entry of a gid, if it has properties or an animation. */
     tile(gid: number): TiledTile | undefined {
         const id = gid - this.tileset.firstgid;

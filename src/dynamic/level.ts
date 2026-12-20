@@ -39,8 +39,7 @@ export function loadLevel(tilemap: Tilemap): Level {
             return 0;
         }
 
-        const entry = tilemap.tile(gid);
-        const id = ((entry && property(entry, 'type')) || 1) as number;
+        const id = (tilemap.property(gid, 'type') || 1) as number;
 
         return (flipX && tileType(id).mirrored) || id;
     });
