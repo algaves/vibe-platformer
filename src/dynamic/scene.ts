@@ -2,9 +2,20 @@ import type { Quad, SpriteBatch } from 'love.graphics';
 import { MovingPlatform } from '@/dynamic/platforms';
 import { Tile } from '@/dynamic/tile';
 import { tileType } from '@/dynamic/tiles';
+import { Animator, Clip } from '@/graphics/animator';
 import { newQuad, SpriteSheet } from '@/graphics/spritesheet';
 import { cellTransform, tileFrame } from '@/tilemap/render';
 import { decodeGid, Tilemap } from '@/tilemap/tiled';
+
+const springClips: Record<string, Clip<string>> = {
+    bounce: {
+        frames: [
+            { value: 'spring_out', duration: 0.2 },
+            { value: 'spring', duration: 0 },
+        ],
+        loop: false,
+    },
+};
 
 /** Draws the map and its tiles with the art of the tileset. */
 export class Scene {
@@ -12,21 +23,45 @@ export class Scene {
     /** One batch per tile layer, with the cells that never change. */
     private readonly batches: SpriteBatch[];
 
+    /** By gid, for the tiles animated in the tileset. */
+    private readonly animations = new Map<number, Animator<number>>();
+    private readonly springs = new Map<Tile, Animator<string>>();
+    /** Animated cells of the layers that are only scenery. */
+    private readonly scenery: { raw: number; x: number; y: number }[] = [];
+
     constructor(
         private readonly tilemap: Tilemap,
         private readonly sheet: SpriteSheet,
         private readonly tileSize: number
     ) {
+        const { firstgid, tiles } = tilemap.tileset;
+
+        tiles?.forEach((tile) => {
+            if (tile.animation) {
+                const frames = tile.animation.map((frame) => ({
+                    value: firstgid + frame.tileid,
+                    duration: frame.duration / 1000,
+                }));
+
+                this.animations.set(
+                    firstgid + tile.id,
+                    new Animator({ idle: { frames, loop: true } }, 'idle')
+                );
+            }
+        });
+
         this.batches = tilemap.tileLayers.map((layer) => {
             const batch = love.graphics.newSpriteBatch(sheet.image);
 
             tilemap.data(layer.name).forEach((raw, i) => {
                 const cell = decodeGid(raw);
 
-                if (cell.gid > 0 && this.isStatic(cell.gid)) {
-                    const x = (i % tilemap.map.width) * tileSize;
-                    const y = Math.floor(i / tilemap.map.width) * tileSize;
+                const x = (i % tilemap.map.width) * tileSize;
+                const y = Math.floor(i / tilemap.map.width) * tileSize;
 
+                if (layer.name != 'game' && this.animations.has(cell.gid)) {
+                    this.scenery.push({ raw, x, y });
+                } else if (cell.gid > 0 && this.isStatic(cell.gid)) {
                     batch.add(
                         this.quad(cell.gid),
                         ...this.transform(raw, x, y)
@@ -38,12 +73,14 @@ export class Scene {
         });
     }
 
-    /** Coins and springs change during the game. */
+    /** Coins, springs and animated tiles change during the game. */
     private isStatic(gid: number): boolean {
         const id = (this.tilemap.property(gid, 'type') || 0) as number;
         const type = id > 0 ? tileType(id) : undefined;
 
-        return !type?.collectible && !type?.trampoline;
+        return (
+            !this.animations.has(gid) && !type?.collectible && !type?.trampoline
+        );
     }
 
     private quad(gid: number): Quad {
@@ -70,6 +107,28 @@ export class Scene {
         );
     }
 
+    /** Draws a cell, showing the current frame if it is animated. */
+    private drawCell(raw: number, x: number, y: number) {
+        const { gid } = decodeGid(raw);
+
+        love.graphics.setColor(1, 1, 1);
+        love.graphics.draw(
+            this.sheet.image,
+            this.quad(this.animations.get(gid)?.value || gid),
+            ...this.transform(raw, x, y)
+        );
+    }
+
+    /** Extends a spring that has just launched someone. */
+    bounce(tile: Tile) {
+        this.springs.set(tile, new Animator(springClips, 'bounce'));
+    }
+
+    update(dt: number) {
+        this.animations.forEach((animation) => animation.update(dt));
+        this.springs.forEach((animation) => animation.update(dt));
+    }
+
     private drawPlatform(platform: MovingPlatform) {
         const pieces = Math.round(platform.width / this.tileSize);
 
@@ -92,6 +151,7 @@ export class Scene {
     draw(tiles: Tile[]) {
         love.graphics.setColor(1, 1, 1);
         this.batches.forEach((batch) => love.graphics.draw(batch));
+        this.scenery.forEach(({ raw, x, y }) => this.drawCell(raw, x, y));
 
         tiles.forEach((tile) => {
             if (tile instanceof MovingPlatform) {
@@ -114,15 +174,19 @@ export class Scene {
                 return;
             }
 
-            const { gid } = decodeGid(raw);
+            const spring = this.springs.get(tile);
 
-            if (!this.isStatic(gid)) {
+            if (spring && spring.value == 'spring_out') {
                 love.graphics.setColor(1, 1, 1);
-                love.graphics.draw(
-                    this.sheet.image,
-                    this.quad(gid),
-                    ...this.transform(raw, tile.x, tile.y)
+                this.sheet.draw(
+                    spring.value,
+                    tile.x,
+                    tile.y,
+                    tile.width,
+                    tile.height
                 );
+            } else if (!this.isStatic(decodeGid(raw).gid)) {
+                this.drawCell(raw, tile.x, tile.y);
             }
         });
     }

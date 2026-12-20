@@ -190,14 +190,18 @@ test('trampolines launch to the same height at any frame rate', function()
     for _, fps in ipairs({ 30, 60, 144 }) do
         local entity, system = row(6)
         entity.y = 150
-        local landed, highest = false, math.huge
+        local landed, highest, launches = false, math.huge, 0
         run(entity, system, fps, 1.2, 0, false, function(e)
             landed = landed or e.velocity.y < -800
+            if e.bounced then
+                launches = launches + 1
+            end
             if landed then
                 highest = math.min(highest, e.y)
             end
         end)
         near(252 - highest, 180, 8, 'bounce height at ' .. fps)
+        assert(launches >= 1 and launches < 4, 'trampoline reported at ' .. fps)
     end
 end)
 

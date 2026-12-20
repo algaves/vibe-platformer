@@ -85,6 +85,12 @@ love.update = (dt: number) => {
         demoLevel,
         level
     );
+
+    if (player.bounced) {
+        scene.bounce(player.bounced as Tile);
+    }
+
+    scene.update(dt);
 };
 
 love.draw = () => {

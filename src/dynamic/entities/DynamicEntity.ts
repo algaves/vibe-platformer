@@ -12,6 +12,8 @@ class DynamicEntity extends Rect {
     public score: number;
     /** Tile stood on, as of the previous frame. */
     public riding?: Rect;
+    /** Trampoline that launched the player on this frame. */
+    public bounced?: Rect;
     /** Zones overlapped on the previous frame. */
     public inWater: boolean;
     public onLadder: boolean;

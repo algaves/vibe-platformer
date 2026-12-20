@@ -91,6 +91,7 @@ export function respawn(entity: DynamicEntity, level: Level) {
     entity.velocity.assign(new Vector2());
     entity.surface = undefined;
     entity.riding = undefined;
+    entity.bounced = undefined;
     entity.wallTime = 0;
     entity.kickTime = 0;
     entity.isJump = false;
@@ -206,6 +207,7 @@ export function processEntityFromWorld(
     entity.onLadder = false;
     entity.surface = undefined;
     entity.riding = undefined;
+    entity.bounced = undefined;
     let wall = 0;
     let dead = false;
 
@@ -234,6 +236,7 @@ export function processEntityFromWorld(
         } else if (side == DirectionRect.bottom && type.trampoline) {
             entity.isJump = false;
             velocity.y = -BOUNCE_SPEED;
+            entity.bounced = item;
         } else if (side == DirectionRect.bottom) {
             entity.isGround = true;
             entity.surface = type;

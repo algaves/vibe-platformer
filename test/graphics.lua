@@ -47,4 +47,38 @@ test('a flipped cell is mirrored around its centre', function()
     harness.equal(ox, 30, 'origin')
 end)
 
+test('an animator advances at the same speed at any frame rate', function()
+    local lualib = require('lualib_bundle')
+    local animator = require('graphics.animator')
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local clips = { spin = animator.clip({ 'a', 'b', 'c' }, 0.25) }
+        local result = lualib.__TS__New(animator.Animator, clips, 'spin')
+        for _ = 1, math.floor(fps * 0.6 + 0.5) do
+            result:update(1 / fps)
+        end
+        harness.equal(result.value, 'c', 'after 0.6 s at ' .. fps)
+        for _ = 1, math.floor(fps * 0.3 + 0.5) do
+            result:update(1 / fps)
+        end
+        harness.equal(result.value, 'a', 'loops at ' .. fps)
+    end
+end)
+
+test('playing another clip restarts it; a clip without loop stays on its end', function()
+    local lualib = require('lualib_bundle')
+    local animator = require('graphics.animator')
+    local clips = {
+        walk = animator.clip({ 'w1', 'w2' }, 0.1),
+        hit = animator.clip({ 'h1', 'h2' }, 0.1, false),
+    }
+    local result = lualib.__TS__New(animator.Animator, clips, 'walk')
+    result:update(0.1)
+    result:play('walk')
+    harness.equal(result.value, 'w2', 'same clip goes on')
+    result:play('hit')
+    harness.equal(result.value, 'h1', 'new clip starts')
+    result:update(1)
+    harness.equal(result.value, 'h2', 'stays at the end')
+end)
+
 harness.done()
