@@ -12,6 +12,7 @@ A small 2D platformer demo for [LÖVE](https://love2d.org), written in TypeScrip
 - Frame-rate independent running and jumping, wall slides and wall jumps
 - One-way platforms, trampolines, spikes, ice, conveyors, water, ladders and moving platforms
 - Collectible coins that increase the score
+- Running, and blocks that break when hit from below
 - Maps made in [Tiled](https://www.mapeditor.org), spritesheets and animations
 - A camera that follows the player
 - A small AABB collision library inspired by [bump.lua](https://github.com/kikito/bump.lua)
@@ -43,6 +44,7 @@ yarn love
 | Drop down  | `Down` / `S`                        | Stick or D-pad down           |
 | Climb      | `Up` / `W`, `Down` / `S` on ladders | Stick or D-pad up and down    |
 | Swim up    | Hold jump in water                  | Hold `A` in water             |
+| Run        | `Shift` / `Z`                       | `X`                           |
 | Fullscreen | `F11` / `F`                         | `Back`                        |
 
 The window can be resized; the game scales with it.

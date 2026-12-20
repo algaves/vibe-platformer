@@ -402,7 +402,8 @@ test('the demo level uses every tile type and spawns in open space', function()
         local overlaps = x < spawn.x + 24 and x + 30 > spawn.x and y < spawn.y + 48 and y + 30 > spawn.y
         assert(not (overlaps and id > 0), 'spawn is blocked')
     end
-    for id = 1, 12 do
+    used[13] = true -- Moving platforms are not in the tile array.
+    for id = 1, 14 do
         assert(used[id], 'tile ' .. id .. ' is missing')
     end
     assert(#demo.platforms > 0, 'no moving platforms')
@@ -428,6 +429,72 @@ test('the player clip follows what the player does at any frame rate', function(
         harness.equal(playerClip(entity), 'jump', 'jumping at ' .. fps)
         update.respawn(entity, map)
         harness.equal(playerClip(entity), 'hit', 'respawned')
+    end
+end)
+
+test('running is faster than walking, with its own clip, at any frame rate', function()
+    local playerClip = require('dynamic.player').playerClip
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local entity, system = scene(FLOOR - 48)
+        entity.x = 100
+        local input = { id = 0, direction = 1, jumping = false, running = true, scratch = false }
+        for _ = 1, fps do
+            update.processEntityFromWorld(1 / fps, entity, input, system, map, {})
+        end
+        near(entity.velocity.x, 480, 1, 'run speed at ' .. fps)
+        harness.equal(playerClip(entity), 'run', 'clip at ' .. fps)
+        input.running = false
+        for _ = 1, fps do
+            update.processEntityFromWorld(1 / fps, entity, input, system, map, {})
+        end
+        near(entity.velocity.x, 1000 / 3, 1, 'walk speed at ' .. fps)
+        harness.equal(playerClip(entity), 'walk', 'clip at ' .. fps)
+    end
+end)
+
+test('blocks break only when hit from below', function()
+    local Debris = require('dynamic.debris').Debris
+    for _, fps in ipairs({ 30, 60, 144 }) do
+        local entity, system = scene(FLOOR - 48)
+        local block = new(Tile, new(Vector2, 90, FLOOR - 120), new(Vector2, 30, 30), 14, { 1, 1, 1 })
+        system:add(block)
+        local tiles = { block }
+        local function frames(count, direction, jumping)
+            local input = { id = 0, direction = direction, jumping = jumping, running = false, scratch = false }
+            local broke = 0
+            for _ = 1, count do
+                update.processEntityFromWorld(1 / fps, entity, input, system, map, tiles)
+                broke = broke + (entity.broken and 1 or 0)
+            end
+            return broke
+        end
+
+        -- Landing on it leaves it whole.
+        entity.x, entity.y = 93, FLOOR - 200
+        harness.equal(frames(fps, 0, false), 0, 'from above at ' .. fps)
+        -- So does walking into its side.
+        block.y = FLOOR - 30
+        system:update(block)
+        entity.x, entity.y = 40, FLOOR - 48
+        harness.equal(frames(fps, 1, false), 0, 'from the side at ' .. fps)
+
+        block.y = FLOOR - 120
+        system:update(block)
+        entity.x, entity.y = 93, FLOOR - 48
+        entity.velocity.x = 0
+        frames(1, 0, false)
+        harness.equal(frames(math.floor(fps / 2), 0, true), 1, 'from below at ' .. fps)
+        harness.equal(#tiles, 0, 'removed at ' .. fps)
+        harness.equal(#system.items, 41, 'no collision left at ' .. fps)
+
+        local debris = new(Debris, 0, 0, 30)
+        for _ = 1, math.floor(fps * 0.5 + 0.5) do
+            debris:update(1 / fps)
+        end
+        near(debris.pieces[1].y, 15 - 225 + 187.5, 0.01, 'same path at ' .. fps)
+        assert(not debris.done, 'still flying at ' .. fps)
+        debris:update(0.3)
+        assert(debris.done, 'gone at ' .. fps)
     end
 end)
 

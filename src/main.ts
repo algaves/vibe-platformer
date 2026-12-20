@@ -93,6 +93,10 @@ love.update = (dt: number) => {
         scene.bounce(player.bounced as Tile);
     }
 
+    if (player.broken) {
+        scene.shatter(player.broken as Tile);
+    }
+
     scene.update(dt);
     playerSprite.update(dt, player);
 };

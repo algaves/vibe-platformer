@@ -14,6 +14,8 @@ export interface TileType {
     readonly collectible?: boolean;
     /** Launches the player upwards when landed on. */
     readonly trampoline?: boolean;
+    /** Breaks when hit from below. */
+    readonly breakable?: boolean;
     /** Sends the player back to the spawn point. */
     readonly hazard?: boolean;
     /** Share of the run speed gap left after 1/60 s of standing on it. */
@@ -59,6 +61,11 @@ const tileTypes: Record<number, TileType> = {
     12: { color: createColor(150, 100, 50), response: 'cross', zone: 'ladder' },
     // Moving platforms; not used in the tile array.
     13: { color: createColor(170, 110, 220), response: 'slide' },
+    14: {
+        color: createColor(150, 150, 160),
+        response: 'slide',
+        breakable: true,
+    },
 };
 
 /** Unknown ids behave as plain solid tiles. */

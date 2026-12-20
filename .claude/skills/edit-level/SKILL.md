@@ -27,6 +27,7 @@ The level is `src/levels/demo.json`, a [Tiled](https://www.mapeditor.org) map ex
 | `9` `10` | Conveyor: pushes right / left                           |
 | `11`     | Water: slow fall, hold jump to swim                     |
 | `12`     | Ladder: up and down to climb, `Space` to jump off       |
+| `14`     | Block: breaks when hit from below (`13` is platforms)   |
 
 To add a tile type:
 

@@ -19,6 +19,8 @@ class DynamicEntity extends Rect {
     public riding?: Rect;
     /** Trampoline that launched the player on this frame. */
     public bounced?: Rect;
+    /** Block broken on this frame. */
+    public broken?: Rect;
     /** Zones overlapped on the previous frame. */
     public inWater: boolean;
     public onLadder: boolean;

@@ -1,4 +1,5 @@
 import type { Quad, SpriteBatch } from 'love.graphics';
+import { Debris } from '@/dynamic/debris';
 import { MovingPlatform } from '@/dynamic/platforms';
 import { Tile } from '@/dynamic/tile';
 import { tileType } from '@/dynamic/tiles';
@@ -30,6 +31,7 @@ export class Scene {
     /** By gid, for the tiles animated in the tileset. */
     private readonly animations = new Map<number, Animator<number>>();
     private readonly springs = new Map<Tile, Animator<string>>();
+    private debris: Debris[] = [];
     /** Animated cells of the layers that are only scenery. */
     private readonly scenery: { raw: number; x: number; y: number }[] = [];
 
@@ -81,13 +83,16 @@ export class Scene {
         });
     }
 
-    /** Coins, springs and animated tiles change during the game. */
+    /** Coins, springs, blocks and animated tiles change during the game. */
     private isStatic(gid: number): boolean {
         const id = (this.tilemap.property(gid, 'type') || 0) as number;
         const type = id > 0 ? tileType(id) : undefined;
 
         return (
-            !this.animations.has(gid) && !type?.collectible && !type?.trampoline
+            !this.animations.has(gid) &&
+            !type?.collectible &&
+            !type?.trampoline &&
+            !type?.breakable
         );
     }
 
@@ -132,7 +137,14 @@ export class Scene {
         this.springs.set(tile, new Animator(springClips, 'bounce'));
     }
 
+    /** Sends the pieces of a broken block flying. */
+    shatter(tile: Tile) {
+        this.debris.push(new Debris(tile.x, tile.y, this.tileSize));
+    }
+
     update(dt: number) {
+        this.debris.forEach((debris) => debris.update(dt));
+        this.debris = this.debris.filter((debris) => !debris.done);
         this.animations.forEach((animation) => animation.update(dt));
         this.springs.forEach((animation) => animation.update(dt));
     }
@@ -227,6 +239,19 @@ export class Scene {
             } else if (!this.isStatic(decodeGid(raw).gid)) {
                 this.drawCell(raw, tile.x, tile.y);
             }
+        });
+
+        love.graphics.setColor(1, 1, 1);
+        this.debris.forEach((debris) => {
+            debris.pieces.forEach((piece) => {
+                this.sheet.draw(
+                    'brick_grey',
+                    piece.x - this.tileSize / 2,
+                    piece.y - this.tileSize / 2,
+                    this.tileSize,
+                    this.tileSize
+                );
+            });
         });
     }
 }
