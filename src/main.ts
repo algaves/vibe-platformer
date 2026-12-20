@@ -3,6 +3,7 @@ import { CollisionSystem, Vector2 } from '@/collision';
 import { GridCollision } from '@/broadphase/grid';
 import { rangeAxis2D } from '@utils/generator';
 import { createColor } from '@utils/colors';
+import { viewport } from '@utils/viewport';
 import { demoLevel, demoMap } from '@/dynamic/level';
 import { PlayerSprite } from '@/dynamic/player';
 import { Scene } from '@/dynamic/scene';
@@ -27,7 +28,6 @@ let platforms: MovingPlatform[];
 const coins = demoLevel.tiles.filter(
     (id) => id > 0 && tileType(id).collectible
 ).length;
-let sizeWindows: [number, number];
 let worldCollisionSystem: CollisionSystem<Tile>;
 let scene: Scene;
 const backgroundColor: [number, number, number] = createColor(195, 227, 255);
@@ -35,10 +35,7 @@ const backgroundColor: [number, number, number] = createColor(195, 227, 255);
 love.load = () => {
     love.window.setVSync(1);
 
-    const size = love.window.getMode();
-
     level = [];
-    sizeWindows = [size[0], size[1]];
     worldCollisionSystem = new GridCollision<Tile>();
     player = new DynamicEntity(
         new Vector2(demoLevel.spawn.x, demoLevel.spawn.y),
@@ -100,19 +97,40 @@ love.update = (dt: number) => {
     playerSprite.update(dt, player);
 };
 
+function toggleFullscreen() {
+    const [fullscreen] = love.window.getFullscreen();
+
+    love.window.setFullscreen(!fullscreen);
+}
+
+love.keypressed = (key) => {
+    if (key == 'f11' || key == 'f') {
+        toggleFullscreen();
+    }
+};
+
+love.gamepadpressed = (_, button) => {
+    if (button == 'back') {
+        toggleFullscreen();
+    }
+};
+
 love.draw = () => {
-    const screenSize = new Vector2(...sizeWindows);
+    const [width, height] = love.graphics.getDimensions();
+    const view = viewport(width, height);
     const printLn = CreateClosureCallable(
         new PrintLineGenerator(new Vector2(0, 0), 12)
     );
 
     love.graphics.setBackgroundColor(backgroundColor);
 
-    // Whole pixels, so that no seams show between tiles.
-    const cameraX = Math.floor(screenSize.x / 2 - player.width / 2 - player.x);
-    const cameraY = Math.floor(screenSize.y / 2 - player.height / 2 - player.y);
+    // Whole screen pixels, so that no seams show between tiles.
+    const snap = (value: number) => Math.floor(value * view.scale) / view.scale;
+    const cameraX = snap(view.width / 2 - player.width / 2 - player.x);
+    const cameraY = snap(view.height / 2 - player.height / 2 - player.y);
 
-    scene.drawBackground(cameraX, screenSize.x, screenSize.y);
+    love.graphics.scale(view.scale);
+    scene.drawBackground(cameraX, view.width, view.height);
     love.graphics.translate(cameraX, cameraY);
 
     scene.draw(level);

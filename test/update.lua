@@ -1,7 +1,8 @@
 package.path = './test/?.lua;' .. package.path
 local harness = require('harness')
 local test, equal = harness.test, harness.equal
-require('love_stub')
+local keys = require('love_stub')
+local pads = love.joystick.pads
 
 local lualib = require('lualib_bundle')
 local collision = require('collision')
@@ -49,6 +50,75 @@ end)
 
 test('unknown tile ids are solid', function()
     equal(tileType(99).response, 'slide', 'response')
+end)
+
+local function clear()
+    for key in pairs(keys) do
+        keys[key] = nil
+    end
+    pads[1] = nil
+end
+
+local function pad(buttons, axes)
+    return {
+        isGamepad = function()
+            return true
+        end,
+        isGamepadDown = function(_, button)
+            return buttons[button] == true
+        end,
+        getGamepadAxis = function(_, axis)
+            return axes[axis] or 0
+        end,
+    }
+end
+
+test('a gamepad moves, jumps, climbs and drops', function()
+    clear()
+    pads[1] = pad({ a = true, dpleft = true }, {})
+    local input = update.readInputControl()
+    equal(input.direction, -1, 'd-pad')
+    equal(input.jumping, true, 'jump')
+    equal(input.hop, true, 'hop off a ladder')
+
+    pads[1] = pad({}, { leftx = 0.9, lefty = -0.9 })
+    input = update.readInputControl()
+    equal(input.direction, 1, 'stick')
+    equal(input.climb, -1, 'stick up climbs')
+    equal(input.jumping, false, 'stick up does not jump')
+
+    pads[1] = pad({ dpdown = true }, {})
+    input = update.readInputControl()
+    equal(input.scratch, true, 'drop')
+    equal(input.climb, 1, 'climb down')
+    clear()
+end)
+
+test('a resting stick does nothing and the keyboard still works', function()
+    clear()
+    pads[1] = pad({}, { leftx = 0.3, lefty = -0.3 })
+    local input = update.readInputControl()
+    equal(input.direction, 0, 'direction')
+    equal(input.climb, 0, 'climb')
+
+    keys.up, keys.d = true, true
+    input = update.readInputControl()
+    equal(input.direction, 1, 'key right')
+    equal(input.jumping, true, 'up key jumps')
+    equal(input.climb, -1, 'up key climbs')
+    clear()
+end)
+
+test('the view scales with the window without black bars', function()
+    local viewport = require('utils.viewport').viewport
+    local view = viewport(800, 600)
+    equal(view.scale, 1, 'design size')
+    view = viewport(1600, 1200)
+    equal(view.scale, 2, 'double')
+    equal(view.width, 800, 'same area')
+    view = viewport(1920, 1080)
+    equal(view.scale, 1.8, 'full HD')
+    assert(view.width > 800 and view.height == 600, 'a wide window shows more')
 end)
 
 harness.done()
